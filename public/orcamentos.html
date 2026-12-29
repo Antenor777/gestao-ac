@@ -423,8 +423,11 @@ function statusBadge(s) {
 
 // --- QUOTES LIST ---
 async function loadQuotes() {
-  const res = await fetch(API + '/api/quotes');
-  let quotes = await res.json();
+  let quotes = [];
+  try {
+    const res = await fetch(API + '/api/quotes');
+    quotes = await res.json();
+  } catch(e) { console.warn('quotes offline', e); }
   if (currentQuoteFilter !== 'all') quotes = quotes.filter(q => q.status === currentQuoteFilter);
   const el = document.getElementById('quotes-list');
   if (quotes.length === 0) { el.innerHTML = '<div class="empty-state"><p>Nenhum orçamento ainda.<br>Crie seu primeiro!</p></div>'; return; }
@@ -466,30 +469,31 @@ async function newQuote() {
   document.getElementById('q-service-date').value = '';
   document.getElementById('q-warranty').value = '';
   document.getElementById('q-notes').value = '';
-  await loadClientSelect();
-  renderQuoteItems();
   showQuotePage('quote-builder');
+  renderQuoteItems();
+  try { await loadClientSelect(); } catch(e) { console.warn('clients offline', e); }
 }
 
 async function editQuote(id) {
-  const q = await fetch(API + `/api/quotes/${id}`).then(r => r.json());
-  currentQuoteId = q.id;
-  quoteItems = q.items || [];
-  document.getElementById('builder-title').textContent = `Orçamento #${String(q.number).padStart(3,'0')}`;
-  document.getElementById('q-client-name').value = q.clientName || '';
-  document.getElementById('q-client-phone').value = q.clientPhone || '';
-  document.getElementById('q-client-doc').value = q.clientDocument || '';
-  document.getElementById('q-client-addr').value = q.clientAddress || '';
-  document.getElementById('q-discount').value = q.discount || 0;
-  document.getElementById('q-valid-days').value = q.validDays || 15;
-  document.getElementById('q-payment').value = q.paymentMethod || '';
-  document.getElementById('q-service-date').value = q.serviceDate || '';
-  document.getElementById('q-warranty').value = q.warranty || '';
-  document.getElementById('q-notes').value = q.notes || '';
-  await loadClientSelect();
-  if (q.clientId) document.getElementById('q-client-select').value = q.clientId;
-  renderQuoteItems();
-  showQuotePage('quote-builder');
+  try {
+    const q = await fetch(API + `/api/quotes/${id}`).then(r => r.json());
+    currentQuoteId = q.id;
+    quoteItems = q.items || [];
+    document.getElementById('builder-title').textContent = `Orçamento #${String(q.number).padStart(3,'0')}`;
+    document.getElementById('q-client-name').value = q.clientName || '';
+    document.getElementById('q-client-phone').value = q.clientPhone || '';
+    document.getElementById('q-client-doc').value = q.clientDocument || '';
+    document.getElementById('q-client-addr').value = q.clientAddress || '';
+    document.getElementById('q-discount').value = q.discount || 0;
+    document.getElementById('q-valid-days').value = q.validDays || 15;
+    document.getElementById('q-payment').value = q.paymentMethod || '';
+    document.getElementById('q-service-date').value = q.serviceDate || '';
+    document.getElementById('q-warranty').value = q.warranty || '';
+    document.getElementById('q-notes').value = q.notes || '';
+    showQuotePage('quote-builder');
+    try { await loadClientSelect(); if (q.clientId) document.getElementById('q-client-select').value = q.clientId; } catch(e) {}
+    renderQuoteItems();
+  } catch(e) { alert('Erro ao carregar orçamento. Tente novamente.'); }
 }
 
 async function loadClientSelect() {
@@ -799,20 +803,39 @@ async function generateQuoteImage(scale) {
 function printQuote() {
   const el = document.getElementById('printable-quote');
   if (!el) return;
-  const win = window.open('', '_blank');
-  if (!win) return alert('Permita popups para gerar o PDF.');
-  win.document.write('<html><head><title>Gerando...</title></head><body style="background:#0a1628;color:#fff;font-family:sans-serif;display:flex;justify-content:center;align-items:center;height:100vh"><p>Gerando imagem...</p></body></html>');
-  win.document.close();
-  const btn = document.querySelector('[onclick="printQuote()"]');
-  if (btn) { btn.disabled = true; btn.textContent = 'Gerando...'; }
-  generateQuoteImage(2).then(({ imgUrl }) => {
-    win.location.href = imgUrl;
-  }).catch(err => {
-    console.error(err);
-    win.document.body.innerHTML = '<p style="color:#ff453a;text-align:center;padding:40px">Erro ao gerar. Feche e tente novamente.</p>';
-  }).finally(() => {
-    if (btn) { btn.disabled = false; btn.textContent = 'Imprimir / PDF'; }
-  });
+  const style = document.createElement('style');
+  style.id = 'print-css';
+  style.textContent = `@media print {
+    @page { size: A4; margin: 6mm; }
+    html, body { background: #0a1628 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body > *:not(.quote-preview-overlay) { display: none !important; }
+    .quote-preview-overlay { position: static !important; background: transparent !important; overflow: visible !important; }
+    .quote-preview-overlay > div { max-width: 100% !important; margin: 0 !important; padding: 0 !important; background: transparent !important; overflow: visible !important; }
+    .quote-preview { box-shadow: none !important; border-radius: 0 !important; padding: 10px !important; font-size: 11px !important; min-height: auto !important; }
+    .quote-preview .qp-header-bar::before, .quote-preview .qp-header-bar::after { display: none !important; }
+    .quote-preview .qp-deco-flake { display: none !important; }
+    .quote-preview .qp-header { padding: 10px !important; gap: 8px !important; }
+    .quote-preview .qp-logo { width: 60px !important; height: 60px !important; }
+    .quote-preview .qp-company-name { font-size: 16px !important; }
+    .quote-preview .qp-company-slogan { font-size: 9px !important; }
+    .quote-preview .qp-services-list { gap: 4px !important; }
+    .quote-preview .qp-service-item { font-size: 10px !important; padding: 3px 8px !important; }
+    .quote-preview .qp-title-bar { padding: 8px 14px !important; }
+    .quote-preview .qp-title-bar h2 { font-size: 16px !important; }
+    .quote-preview .qp-title-bar .qp-number { font-size: 18px !important; }
+    .quote-preview .qp-body { padding: 10px !important; gap: 10px !important; }
+    .quote-preview .qp-client-box { padding: 10px !important; }
+    .quote-preview .qp-table th, .quote-preview .qp-table td { padding: 6px 8px !important; font-size: 11px !important; }
+    .quote-preview .qp-total-row td { font-size: 14px !important; }
+    .quote-preview .qp-info-grid { gap: 8px !important; }
+    .quote-preview .qp-info-card { padding: 8px !important; }
+    .quote-preview .qp-guarantee { padding: 8px 10px !important; font-size: 10px !important; }
+    .quote-preview .qp-footer { padding: 8px !important; font-size: 9px !important; }
+    .quote-actions, .dock-container, #dock-root { display: none !important; }
+  }`;
+  document.head.appendChild(style);
+  window.print();
+  setTimeout(() => style.remove(), 1000);
 }
 
 function shareQuoteWhatsApp() {
@@ -859,7 +882,8 @@ function shareQuoteWhatsApp() {
 async function loadCatalog() {
   const search = document.getElementById('catalog-search')?.value || '';
   const category = currentCatalogFilter === 'all' ? '' : currentCatalogFilter;
-  const items = await fetch(API + `/api/catalog?search=${encodeURIComponent(search)}&category=${category}`).then(r => r.json());
+  let items = [];
+  try { items = await fetch(API + `/api/catalog?search=${encodeURIComponent(search)}&category=${category}`).then(r => r.json()); } catch(e) { console.warn('catalog offline', e); }
   const el = document.getElementById('catalog-list');
   if (items.length === 0) { el.innerHTML = '<div class="empty-state"><p>Nenhum item no catálogo</p></div>'; return; }
   const catLabels = { material: 'Material', equipamento: 'Equipamento', servico: 'Serviço' };
@@ -946,7 +970,8 @@ async function saveCatalogItem(e) {
 
 // --- COMPANY ---
 async function loadCompany() {
-  const c = await fetch(API + '/api/company').then(r => r.json());
+  let c = {};
+  try { c = await fetch(API + '/api/company').then(r => r.json()); } catch(e) { console.warn('company offline', e); }
   document.getElementById('comp-name').value = c.name || '';
   document.getElementById('comp-doc-type').value = c.documentType || 'cpf';
   document.getElementById('comp-document').value = c.document || '';

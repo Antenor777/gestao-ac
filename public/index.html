@@ -709,8 +709,11 @@ function showPage(page) {
 }
 
 async function loadHome() {
-  const res = await fetch(API + '/api/home');
-  const data = await res.json();
+  let data;
+  try {
+    const res = await fetch(API + '/api/home');
+    data = await res.json();
+  } catch(e) { data = { todayRevenue: 0, monthRevenue: 0, pendingPayments: 0, totalClients: 0, recentServices: [] }; }
 
   document.getElementById('home-kpis').innerHTML = `
     <div class="kpi-card">
@@ -789,7 +792,8 @@ async function confirmPayment(serviceId, e) {
 }
 
 async function showNewServiceModal() {
-  const clients = await fetch(API + '/api/clients').then(r => r.json());
+  let clients = [];
+  try { clients = await fetch(API + '/api/clients').then(r => r.json()); } catch(e) {}
   const sel = document.getElementById('srv-client');
   sel.innerHTML = clients.filter(c => c.status === 'active').map(c =>
     `<option value="${c.id}">${c.name}</option>`
@@ -818,12 +822,12 @@ async function saveNewService(e) {
 
 // --- QUEUE (MAIN) ---
 async function loadQueue() {
-  const [queueRes, dashRes] = await Promise.all([
-    fetch(API + '/api/queue'),
-    fetch(API + '/api/dashboard')
-  ]);
-  const queue = await queueRes.json();
-  const dash = await dashRes.json();
+  let queue = [], dash = { overdueContacts: 0, todayContacts: 0, totalClients: 0, upcomingWeek: 0 };
+  try {
+    const [queueRes, dashRes] = await Promise.all([fetch(API + '/api/queue'), fetch(API + '/api/dashboard')]);
+    queue = await queueRes.json();
+    dash = await dashRes.json();
+  } catch(e) { console.warn('queue offline', e); }
 
   document.getElementById('header-stats').innerHTML = `
     <div class="header-stat"><span class="dot dot-red"></span>${dash.overdueContacts + dash.todayContacts} pendentes</div>

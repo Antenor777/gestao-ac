@@ -1,0 +1,8 @@
+node_modules/
+uploads/
+data/whatsapp-auth/
+ios/
+android/
+.claude/
+*.log
+CLAUDE.MD

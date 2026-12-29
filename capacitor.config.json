@@ -1,0 +1,14 @@
+{
+  "appId": "com.gestaoac.app",
+  "appName": "Gestão AC",
+  "webDir": "public",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "https"
+  },
+  "ios": {
+    "contentInset": "always",
+    "allowsLinkPreview": false,
+    "scrollEnabled": true
+  }
+}

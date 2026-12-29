@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Códigos de Defeitos</title>
+  <meta name="theme-color" content="#007AFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/design-system.css?v=11">
+  <link rel="stylesheet" href="/dock-bundle.css">
+  <style>
+    :root {
+      --bg: var(--color-bg); --surface: var(--color-surface); --surface2: var(--color-border);
+      --cyan: #00b4d8; --cyan-dim: #0077b6;
+      --text: var(--color-text-primary); --text2: var(--color-text-secondary); --text3: var(--color-text-tertiary);
+      --green: #22c55e; --yellow: #eab308; --red: #ef4444; --orange: #f97316;
+      --radius: var(--radius-md); --shadow: var(--shadow-md);
+    }
+    body { background: var(--bg); color: var(--text); }
+
+    .header { padding: var(--space-250) var(--space-250) var(--space-150); }
+    .header-back { min-width: 50px; }
+
+    .container { padding: var(--space-150); max-width: 800px; margin: 0 auto; }
+
+    .search-box { position: relative; margin-bottom: var(--space-150); }
+    .search-input { width: 100%; padding: var(--space-150) var(--space-150) var(--space-150) 42px; background: var(--glass-bg); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); border: 0.5px solid var(--glass-border); border-radius: var(--radius); color: var(--text); font-size: var(--text-lg); outline: none; -webkit-appearance: none; min-height: var(--space-600); }
+    .search-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,180,216,0.15); }
+    .search-input::placeholder { color: var(--text3); }
+    .search-icon { position: absolute; left: var(--space-150); top: 50%; transform: translateY(-50%); color: var(--text3); }
+
+    .brands-scroll { display: flex; gap: var(--space-100); overflow-x: auto; padding: var(--space-050) 0 var(--space-150); -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .brands-scroll::-webkit-scrollbar { display: none; }
+    .brand-chip { flex-shrink: 0; padding: var(--space-100) var(--space-150); background: var(--glass-bg); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 0.5px solid var(--glass-border); border-radius: var(--radius-xl); font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--text2); cursor: pointer; -webkit-tap-highlight-color: transparent; white-space: nowrap; transition: all 0.2s; }
+    .brand-chip.active { background: var(--cyan); border-color: var(--cyan); color: white; }
+
+    .brand-section { margin-bottom: var(--space-200); }
+    .brand-header { display: flex; align-items: center; gap: var(--space-100); padding: var(--space-150); background: var(--glass-bg); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); border-radius: var(--radius); cursor: pointer; -webkit-tap-highlight-color: transparent; border: 0.5px solid var(--glass-border); box-shadow: var(--shadow-glass); transition: border-color 0.2s; }
+    .brand-header:hover, .brand-header.open { border-color: var(--cyan); }
+    .brand-logo { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: var(--text-base); color: white; flex-shrink: 0; overflow: hidden; }
+    .brand-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .brand-name { font-size: var(--text-lg); font-weight: var(--weight-bold); flex: 1; }
+    .brand-count { font-size: var(--text-sm); color: var(--text3); background: var(--surface2); padding: var(--space-025) var(--space-100); border-radius: var(--radius-full); }
+    .brand-arrow { color: var(--text3); transition: transform 0.3s; font-size: var(--text-xl); }
+    .brand-header.open .brand-arrow { transform: rotate(180deg); }
+
+    .codes-list { display: none; margin-top: var(--space-050); }
+    .codes-list.open { display: block; }
+
+    .code-card { background: var(--glass-bg); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); border: 0.5px solid var(--glass-border); border-radius: 14px; padding: var(--space-150); margin-bottom: var(--space-100); box-shadow: var(--shadow-glass); }
+    .code-top { display: flex; align-items: flex-start; gap: var(--space-100); }
+    .code-badge { background: linear-gradient(135deg, var(--cyan), var(--cyan-dim)); color: white; font-weight: 800; font-size: var(--text-base); padding: var(--space-100) var(--space-150); border-radius: var(--radius-sm); white-space: nowrap; flex-shrink: 0; min-width: 50px; text-align: center; }
+    .code-badge.red { background: linear-gradient(135deg, var(--red), #dc2626); }
+    .code-badge.yellow { background: linear-gradient(135deg, var(--yellow), #ca8a04); color: #1a1a1a; }
+    .code-badge.orange { background: linear-gradient(135deg, var(--orange), #ea580c); }
+    .code-info { flex: 1; }
+    .code-title { font-size: var(--text-base); font-weight: var(--weight-bold); color: var(--text); margin-bottom: var(--space-050); }
+    .code-desc { font-size: var(--text-sm); color: var(--text2); line-height: var(--leading-normal); }
+    .code-solution { font-size: var(--text-sm); color: var(--cyan); margin-top: var(--space-100); padding-top: var(--space-100); border-top: 1px solid var(--surface2); line-height: var(--leading-normal); }
+    .code-solution strong { color: var(--green); }
+
+    .no-results { text-align: center; padding: var(--space-500) var(--space-250); color: var(--text3); }
+    .no-results svg { width: var(--space-600); height: var(--space-600); fill: var(--text3); margin-bottom: var(--space-150); }
+
+    .stats-bar { display: flex; gap: var(--space-100); margin-bottom: var(--space-150); }
+    .stat { flex: 1; text-align: center; padding: var(--space-100) var(--space-100); background: var(--glass-bg); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-radius: var(--radius); border: 0.5px solid var(--glass-border); box-shadow: var(--shadow-glass); }
+    .stat-value { font-size: var(--text-2xl); font-weight: 800; color: var(--cyan); }
+    .stat-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-top: var(--space-025); }
+
+    /* dock — from design-system.css (.bottom-nav) */
+
+    @media (max-width: 374px) {
+      .brand-name { font-size: var(--text-base); }
+      .code-badge { font-size: var(--text-sm); padding: 5px var(--space-100); }
+      .code-title { font-size: var(--text-sm); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Defeitos</h1>
+</div>
+
+<div class="container">
+  <div class="search-box">
+    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+    <input type="text" class="search-input" id="search" placeholder="Buscar código ou defeito..." oninput="filterCodes()">
+  </div>
+
+  <div class="brands-scroll" id="brand-chips"></div>
+
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-value" id="stat-brands">0</div><div class="stat-label">Marcas</div></div>
+    <div class="stat"><div class="stat-value" id="stat-codes">0</div><div class="stat-label">Códigos</div></div>
+    <div class="stat"><div class="stat-value" id="stat-results">0</div><div class="stat-label">Resultados</div></div>
+  </div>
+
+  <div id="results"></div>
+</div>
+
+<!-- LIQUID GLASS DOCK -->
+<div id="liquid-dock"></div>
+
+<script>
+const BRAND_SVGS = {
+  Samsung: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='16' fill='%231428a0'/%3E%3Ctext x='40' y='34' text-anchor='middle' fill='white' font-family='Arial,Helvetica,sans-serif' font-weight='900' font-size='10'%3ESAMSUNG%3C/text%3E%3Cpath d='M20 44 C20 40,24 38,28 40 C32 42,36 38,36 36' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M36 36 C36 40,40 42,44 40 C48 38,52 40,52 44' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M52 44 C52 48,56 50,60 48' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E",
+  LG: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='16' fill='%23a50034'/%3E%3Ccircle cx='40' cy='40' r='22' fill='none' stroke='white' stroke-width='3'/%3E%3Ctext x='40' y='46' text-anchor='middle' fill='white' font-family='Arial,Helvetica,sans-serif' font-weight='900' font-size='20'%3ELG%3C/text%3E%3C/svg%3E",
+  Midea: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='16' fill='%2300a0e9'/%3E%3Ctext x='40' y='46' text-anchor='middle' fill='white' font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='16'%3EMidea%3C/text%3E%3C/svg%3E",
+  Gree: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='16' fill='%23006b3f'/%3E%3Ctext x='40' y='46' text-anchor='middle' fill='white' font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='17'%3EGREE%3C/text%3E%3C/svg%3E",
+  Carrier: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='16' fill='%23003da5'/%3E%3Ctext x='40' y='44' text-anchor='middle' fill='white' font-family='Georgia,serif' font-weight='700' font-size='13'%3ECarrier%3C/text%3E%3C/svg%3E",
+  Fujitsu: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='16' fill='%23e60012'/%3E%3Ctext x='40' y='39' text-anchor='middle' fill='white' font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='11'%3EFUJITSU%3C/text%3E%3Ccircle cx='28' cy='52' r='3' fill='white'/%3E%3Ccircle cx='40' cy='52' r='3' fill='white'/%3E%3Ccircle cx='52' cy='52' r='3' fill='white'/%3E%3C/svg%3E",
+  Daikin: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='16' fill='%23009639'/%3E%3Ctext x='40' y='44' text-anchor='middle' fill='white' font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='13'%3EDAIKIN%3C/text%3E%3C/svg%3E",
+  Elgin: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='16' fill='%23e31937'/%3E%3Ctext x='40' y='46' text-anchor='middle' fill='white' font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='16'%3EElgin%3C/text%3E%3C/svg%3E",
+  Consul: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='16' fill='%231a1a6e'/%3E%3Ctext x='40' y='44' text-anchor='middle' fill='white' font-family='Georgia,serif' font-weight='700' font-size='13'%3EConsul%3C/text%3E%3C/svg%3E",
+  Electrolux: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='16' fill='%23041e42'/%3E%3Ctext x='40' y='39' text-anchor='middle' fill='white' font-family='Arial,Helvetica,sans-serif' font-weight='300' font-size='9'%3EElectrolux%3C/text%3E%3Cline x1='18' y1='48' x2='62' y2='48' stroke='white' stroke-width='1'/%3E%3C/svg%3E",
+  Hitachi: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='16' fill='%23e60027'/%3E%3Ctext x='40' y='39' text-anchor='middle' fill='white' font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='11'%3EHITACHI%3C/text%3E%3Ctext x='40' y='53' text-anchor='middle' fill='white' font-family='Arial,Helvetica,sans-serif' font-weight='300' font-size='7'%3EInspire the Next%3C/text%3E%3C/svg%3E",
+  Panasonic: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='16' fill='%230068b7'/%3E%3Ctext x='40' y='44' text-anchor='middle' fill='white' font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='10'%3EPanasonic%3C/text%3E%3C/svg%3E",
+  Springer: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='16' fill='%23ff6600'/%3E%3Ctext x='40' y='44' text-anchor='middle' fill='white' font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='11'%3ESpringer%3C/text%3E%3C/svg%3E",
+  Philco: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='16' fill='%23c8102e'/%3E%3Ctext x='40' y='46' text-anchor='middle' fill='white' font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='14'%3EPHILCO%3C/text%3E%3C/svg%3E",
+  TCL: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='16' fill='%23003c71'/%3E%3Ctext x='40' y='48' text-anchor='middle' fill='white' font-family='Arial,Helvetica,sans-serif' font-weight='900' font-size='24'%3ETCL%3C/text%3E%3C/svg%3E",
+  Agratto: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='16' fill='%2300a651'/%3E%3Ctext x='40' y='44' text-anchor='middle' fill='white' font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='11'%3EAgratto%3C/text%3E%3C/svg%3E",
+  Hisense: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='16' fill='%2300a0e9'/%3E%3Ctext x='40' y='44' text-anchor='middle' fill='white' font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='11'%3EHisense%3C/text%3E%3C/svg%3E",
+  Mitsubishi: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='16' fill='%23e60012'/%3E%3Cpolygon points='40,16 52,36 28,36' fill='white'/%3E%3Cpolygon points='28,36 40,56 16,56' fill='white'/%3E%3Cpolygon points='52,36 64,56 40,56' fill='white'/%3E%3C/svg%3E"
+};
+const BRANDS = [
+  {
+    name: 'Samsung', color: '#1428a0',
+    codes: [
+      { code: 'E1', title: 'Sensor de temperatura interna', desc: 'Sensor do ambiente (room temp) com leitura fora da faixa.', solution: 'Verificar conector do sensor na placa. Medir resistência do sensor (~10kΩ a 25°C). Trocar sensor se fora da faixa.' },
+      { code: 'E2', title: 'Sensor do evaporador', desc: 'Sensor de temperatura da serpentina interna com defeito.', solution: 'Checar fiação do sensor. Medir resistência. Substituir se necessário.' },
+      { code: 'E3', title: 'Sensor do condensador', desc: 'Sensor de temperatura da serpentina externa com leitura irregular.', solution: 'Verificar conexão do sensor na placa externa. Medir resistência e substituir.' },
+      { code: 'E4', title: 'Sensor de temperatura da descarga', desc: 'Sensor de descarga do compressor indicando superaquecimento.', solution: 'Verificar carga de gás. Checar sensor de descarga e sua fiação.' },
+      { code: 'E5', title: 'Falha no motor ventilador indoor', desc: 'Motor da turbina interna não está girando ou sem feedback.', solution: 'Verificar capacitor do motor. Testar motor isolado. Checar placa e conexão.' },
+      { code: 'E6', title: 'Falha na comunicação', desc: 'Perda de comunicação entre unidade interna e externa.', solution: 'Verificar fiação de comunicação (2 ou 3 fios). Checar tensão na placa. Verificar se disjuntor está ligado na condensadora.' },
+      { code: 'E7', title: 'Falha no ventilador externo', desc: 'Motor do ventilador da condensadora não funciona.', solution: 'Testar capacitor. Verificar fiação e conector na placa. Testar motor com multímetro.' },
+      { code: 'E121', title: 'Sensor indoor (inverter)', desc: 'Sensor de temperatura do ambiente com falha em modelos inverter.', solution: 'Mesmo procedimento do E1. Verificar se o modelo é inverter e consultar tabela de resistência específica.' },
+      { code: 'E122', title: 'Sensor do evaporador (inverter)', desc: 'Sensor da serpentina interna em modelos inverter.', solution: 'Checar fiação. Medir resistência do sensor conforme tabela do fabricante.' },
+      { code: 'E154', title: 'Falha no ventilador indoor (inverter)', desc: 'Motor BLDC da turbina sem feedback de rotação.', solution: 'Verificar conector do motor na placa. Motor BLDC não usa capacitor — trocar motor ou placa.' },
+      { code: 'E162', title: 'Falha na EEPROM', desc: 'Memória da placa eletrônica corrompida.', solution: 'Tentar reset da placa (desligar 30min). Se persistir, trocar placa eletrônica.' },
+      { code: 'E201', title: 'Sobrecorrente do compressor', desc: 'Corrente do compressor acima do limite na unidade externa.', solution: 'Verificar carga de gás (excesso ou falta). Checar capacitor do compressor. Medir corrente de partida.' },
+      { code: 'E301', title: 'Compressor travado', desc: 'Compressor não consegue partir — rotor travado.', solution: 'Medir resistência das bobinas. Verificar se há curto ou circuito aberto. Testar partida com capacitor novo.' },
+      { code: 'E416', title: 'Sensor de corrente (CT)', desc: 'Sensor de corrente na placa externa com leitura fora da faixa.', solution: 'Verificar sensor CT na placa. Pode ser necessário trocar a placa da condensadora.' }
+    ]
+  },
+  {
+    name: 'LG', color: '#a50034',
+    codes: [
+      { code: 'CH01', title: 'Sensor de temperatura indoor', desc: 'Sensor do ambiente interno aberto ou em curto.', solution: 'Verificar conector. Medir resistência (~10kΩ a 25°C). Trocar sensor.' },
+      { code: 'CH02', title: 'Sensor do evaporador', desc: 'Sensor da serpentina interna com defeito.', solution: 'Checar fiação e conector na placa. Medir resistência e substituir.' },
+      { code: 'CH03', title: 'Sensor do condensador', desc: 'Sensor da serpentina externa com leitura irregular.', solution: 'Verificar conexão na placa outdoor. Medir resistência.' },
+      { code: 'CH05', title: 'Falha na comunicação', desc: 'Comunicação entre evaporadora e condensadora interrompida.', solution: 'Verificar fiação (S, N, 3). Checar tensão. Verificar disjuntor da condensadora.' },
+      { code: 'CH07', title: 'Comunicação multi', desc: 'Falha de comunicação em sistema multi-split.', solution: 'Verificar endereçamento das evaporadoras. Checar fiação de comunicação do barramento.' },
+      { code: 'CH10', title: 'Superaquecimento do compressor', desc: 'Temperatura do compressor acima do limite seguro.', solution: 'Verificar carga de gás. Limpar condensador. Checar ventilador externo.' },
+      { code: 'CH21', title: 'Sobrecarga do compressor', desc: 'Corrente do compressor acima do limite.', solution: 'Medir corrente. Verificar carga de gás. Checar capacitor e relé.' },
+      { code: 'CH22', title: 'Falha no inverter (IPM)', desc: 'Módulo IPM da placa inverter com defeito.', solution: 'Verificar tensão de alimentação. Medir resistência do compressor. Trocar placa inverter se necessário.' },
+      { code: 'CH25', title: 'Alta pressão', desc: 'Pressão do sistema acima do limite — pressostato atuou.', solution: 'Verificar limpeza do condensador. Checar ventilador externo. Verificar excesso de gás.' },
+      { code: 'CH26', title: 'Tensão anormal', desc: 'Tensão de alimentação fora da faixa (muito alta ou baixa).', solution: 'Medir tensão na tomada. Verificar fiação elétrica. Instalar estabilizador se necessário.' },
+      { code: 'CH27', title: 'Falha no ventilador externo', desc: 'Motor do ventilador da condensadora sem funcionamento.', solution: 'Testar capacitor. Verificar motor e fiação. Checar placa.' },
+      { code: 'CH32', title: 'Baixa temperatura do evaporador', desc: 'Serpentina interna congelando — proteção ativada.', solution: 'Verificar filtro de ar (entupido). Checar carga de gás (baixa). Verificar ventilador indoor.' },
+      { code: 'CH34', title: 'Alta pressão de descarga', desc: 'Pressão de descarga do compressor muito elevada.', solution: 'Limpar condensador. Verificar ventilador externo. Checar excesso de gás.' },
+      { code: 'CH38', title: 'Sensor outdoor', desc: 'Sensor de temperatura da unidade externa com defeito.', solution: 'Verificar conector e medir resistência do sensor na placa outdoor.' },
+      { code: 'CH46', title: 'Baixa pressão', desc: 'Pressão do sistema muito baixa — possível vazamento.', solution: 'Verificar vazamento com nitrogênio e detector. Recarregar gás após reparo.' }
+    ]
+  },
+  {
+    name: 'Midea', color: '#00a0e9',    codes: [
+      { code: 'E0', title: 'Falha na EEPROM', desc: 'Memória da placa eletrônica corrompida ou com erro.', solution: 'Desligar por 30 minutos. Se persistir, trocar placa eletrônica.' },
+      { code: 'E1', title: 'Sensor de temperatura indoor', desc: 'Sensor do ambiente com circuito aberto ou curto.', solution: 'Medir resistência do sensor. Verificar conector na placa. Substituir sensor.' },
+      { code: 'E2', title: 'Sensor do evaporador', desc: 'Sensor da serpentina interna com defeito.', solution: 'Checar fiação e conector. Medir resistência. Trocar sensor.' },
+      { code: 'E3', title: 'Sensor do condensador', desc: 'Sensor da serpentina externa com falha.', solution: 'Verificar conexão na placa outdoor. Medir resistência e substituir.' },
+      { code: 'E4', title: 'Sensor de descarga', desc: 'Sensor de temperatura de descarga do compressor.', solution: 'Verificar carga de gás. Checar sensor e fiação.' },
+      { code: 'E5', title: 'Sobrecorrente', desc: 'Compressor consumindo corrente acima do normal.', solution: 'Medir corrente. Verificar carga de gás. Checar capacitor e compressor.' },
+      { code: 'E6', title: 'Falha na comunicação', desc: 'Comunicação indoor-outdoor interrompida.', solution: 'Verificar fiação de comunicação. Checar tensão. Verificar disjuntor.' },
+      { code: 'E8', title: 'Ventilador indoor', desc: 'Motor do ventilador interno sem funcionamento ou feedback.', solution: 'Verificar capacitor (se AC). Checar conexão do motor na placa.' },
+      { code: 'EA', title: 'Tensão anormal', desc: 'Tensão de alimentação muito alta ou muito baixa.', solution: 'Medir tensão na tomada. Verificar instalação elétrica.' },
+      { code: 'EC', title: 'Vazamento de refrigerante', desc: 'Sistema detectou falta de gás refrigerante.', solution: 'Verificar vazamento. Testar com nitrogênio. Reparar e recarregar.' },
+      { code: 'Ed', title: 'Superaquecimento', desc: 'Proteção contra superaquecimento do compressor ativada.', solution: 'Verificar carga de gás. Limpar condensador. Checar ventilador externo.' },
+      { code: 'EP', title: 'Alta pressão', desc: 'Pressão de alta acima do limite — proteção ativada.', solution: 'Limpar condensador. Verificar ventilador externo. Checar carga de gás.' },
+      { code: 'EU', title: 'Ventilador externo', desc: 'Motor do ventilador da condensadora com falha.', solution: 'Verificar capacitor. Testar motor. Checar placa e fiação.' },
+      { code: 'P0', title: 'Módulo IPM', desc: 'Falha no módulo de potência do inverter.', solution: 'Verificar tensão. Medir resistência do compressor. Trocar placa inverter.' },
+      { code: 'P1', title: 'Sobretensão / subtensão', desc: 'Tensão DC fora da faixa na placa inverter.', solution: 'Medir tensão de alimentação. Verificar varistor e capacitor do barramento DC.' },
+      { code: 'P2', title: 'Sobrecarga compressor', desc: 'Compressor sobrecarregado em modo inverter.', solution: 'Verificar carga de gás. Medir corrente do compressor.' },
+      { code: 'P4', title: 'Falha inverter', desc: 'Erro no circuito inverter — compressor não parte.', solution: 'Verificar fiação do compressor (U, V, W). Medir resistência entre fases. Trocar placa.' },
+      { code: 'P5', title: 'Alta temperatura do compressor', desc: 'Compressor superaquecido em modo inverter.', solution: 'Verificar carga de gás. Limpar condensador. Verificar ventilação da condensadora.' }
+    ]
+  },
+  {
+    name: 'Gree', color: '#006b3f',    codes: [
+      { code: 'E0', title: 'Erro de EEPROM', desc: 'Memória da placa com erro de leitura.', solution: 'Reset da placa. Se persistir, trocar placa eletrônica.' },
+      { code: 'E1', title: 'Comunicação indoor-outdoor', desc: 'Falha na comunicação entre unidades.', solution: 'Verificar fiação de comunicação. Checar tensão nas placas.' },
+      { code: 'E2', title: 'Proteção zero crossing', desc: 'Circuito de detecção de cruzamento zero com falha.', solution: 'Verificar tensão de alimentação. Trocar placa se necessário.' },
+      { code: 'E3', title: 'Velocidade do ventilador indoor', desc: 'Motor da turbina não atinge a velocidade esperada.', solution: 'Verificar capacitor. Checar motor e placa.' },
+      { code: 'E4', title: 'Sensor de temperatura indoor', desc: 'Sensor do ambiente aberto ou em curto.', solution: 'Medir resistência. Verificar conector. Substituir sensor.' },
+      { code: 'E5', title: 'Sensor do evaporador', desc: 'Sensor da serpentina interna com defeito.', solution: 'Checar fiação. Medir resistência. Trocar sensor.' },
+      { code: 'E6', title: 'Sensor do condensador outdoor', desc: 'Sensor da serpentina externa com falha.', solution: 'Verificar conector na placa outdoor. Medir e substituir.' },
+      { code: 'E7', title: 'Sensor de descarga', desc: 'Sensor de temperatura de descarga com leitura fora da faixa.', solution: 'Verificar carga de gás. Checar sensor.' },
+      { code: 'F0', title: 'Falta de gás / sensor outdoor', desc: 'Sensor de temperatura outdoor ou baixa carga de refrigerante.', solution: 'Verificar pressões do sistema. Testar vazamento. Checar sensor.' },
+      { code: 'F1', title: 'Sensor do condensador (outdoor)', desc: 'Sensor de temperatura do condensador na unidade externa.', solution: 'Medir resistência do sensor. Verificar conexão.' },
+      { code: 'F2', title: 'Sensor de descarga (outdoor)', desc: 'Sensor de temperatura de descarga na condensadora.', solution: 'Checar sensor e fiação. Verificar carga de gás.' },
+      { code: 'F3', title: 'Sensor de ambiente outdoor', desc: 'Sensor de temperatura ambiente externo com falha.', solution: 'Medir resistência. Substituir sensor.' },
+      { code: 'H1', title: 'Degelo em andamento', desc: 'Unidade em modo degelo — não é erro, é operação normal.', solution: 'Aguardar finalizar. Se persistir além de 15 minutos, verificar válvula 4 vias e sensor.' },
+      { code: 'H3', title: 'Sobrecorrente / overcurrent', desc: 'Corrente do compressor acima do limite.', solution: 'Medir corrente. Verificar carga de gás. Checar compressor e capacitor.' },
+      { code: 'H5', title: 'Falha no IPM', desc: 'Módulo de potência IPM com defeito.', solution: 'Verificar tensão. Medir compressor. Trocar placa inverter.' },
+      { code: 'H6', title: 'Motor travado', desc: 'Motor do ventilador ou compressor sem rotação.', solution: 'Verificar capacitor. Testar motor isolado. Checar fiação.' },
+      { code: 'C5', title: 'Jumper na placa', desc: 'Jumper de configuração ausente ou mal posicionado na placa.', solution: 'Verificar posição do jumper conforme manual. Recolocar se necessário.' }
+    ]
+  },
+  {
+    name: 'Carrier', color: '#003da5',    codes: [
+      { code: 'E0', title: 'Falha na EEPROM', desc: 'Memória da placa com erro.', solution: 'Reset da placa. Trocar se persistir.' },
+      { code: 'E1', title: 'Sensor do evaporador', desc: 'Sensor da serpentina interna com defeito.', solution: 'Medir resistência. Verificar conector. Substituir.' },
+      { code: 'E2', title: 'Sensor de temperatura indoor', desc: 'Sensor do ambiente interno aberto ou em curto.', solution: 'Checar sensor e fiação. Medir resistência.' },
+      { code: 'E3', title: 'Sensor do condensador', desc: 'Sensor da serpentina externa com falha.', solution: 'Verificar conector na placa outdoor.' },
+      { code: 'E4', title: 'Sensor de descarga', desc: 'Sensor de temperatura de descarga do compressor.', solution: 'Verificar carga de gás e sensor.' },
+      { code: 'E5', title: 'Falha na comunicação', desc: 'Comunicação indoor-outdoor interrompida.', solution: 'Verificar fiação de comunicação. Checar tensão nas placas.' },
+      { code: 'E6', title: 'Ventilador externo', desc: 'Motor do ventilador da condensadora não funciona.', solution: 'Testar capacitor e motor. Verificar placa.' },
+      { code: 'E7', title: 'Proteção de descongelamento', desc: 'Sistema de descongelamento com falha.', solution: 'Verificar válvula 4 vias. Checar sensor do evaporador.' },
+      { code: 'E8', title: 'Sobrecorrente', desc: 'Corrente acima do limite — proteção ativada.', solution: 'Medir corrente do compressor. Verificar carga de gás e capacitor.' },
+      { code: 'E9', title: 'Baixa tensão', desc: 'Tensão de alimentação abaixo do mínimo.', solution: 'Medir tensão na tomada. Verificar fiação e disjuntor.' },
+      { code: 'EA', title: 'Erro do PFC', desc: 'Circuito PFC (correção de fator de potência) com falha.', solution: 'Verificar componentes do PFC na placa. Trocar placa se necessário.' },
+      { code: 'EC', title: 'Vazamento de refrigerante', desc: 'Sistema detectou falta de gás.', solution: 'Localizar vazamento. Reparar e recarregar.' },
+      { code: 'EP', title: 'Alta pressão', desc: 'Pressostato de alta atuou.', solution: 'Limpar condensador. Verificar ventilador. Checar carga de gás.' },
+      { code: 'EU', title: 'Alta tensão', desc: 'Tensão de alimentação acima do limite.', solution: 'Medir tensão. Instalar proteção contra surto.' }
+    ]
+  },
+  {
+    name: 'Fujitsu', color: '#e60012',    codes: [
+      { code: 'E0:00', title: 'Erro de comunicação', desc: 'Comunicação entre unidade interna e externa interrompida.', solution: 'Verificar fiação de comunicação (S1, S2). Checar tensão nas placas.' },
+      { code: 'E1:00', title: 'Sensor de temperatura indoor', desc: 'Sensor do ambiente interno aberto ou em curto.', solution: 'Medir resistência do sensor. Verificar conector na placa.' },
+      { code: 'E2:00', title: 'Sensor do evaporador', desc: 'Sensor da serpentina interna com defeito.', solution: 'Checar fiação. Medir resistência. Substituir.' },
+      { code: 'E3:00', title: 'Sensor do condensador', desc: 'Sensor de temperatura do condensador com falha.', solution: 'Verificar conexão na placa outdoor.' },
+      { code: 'E4:00', title: 'Sensor de descarga', desc: 'Sensor de temperatura de descarga acima do limite.', solution: 'Verificar carga de gás. Checar sensor.' },
+      { code: 'E5:00', title: 'Sobrecarga', desc: 'Compressor em sobrecarga — corrente acima do limite.', solution: 'Medir corrente. Verificar carga de gás. Checar capacitor.' },
+      { code: 'E6:00', title: 'Falha no motor ventilador', desc: 'Motor do ventilador indoor sem funcionamento.', solution: 'Verificar capacitor e motor. Checar placa.' },
+      { code: 'E7:00', title: 'Comunicação outdoor', desc: 'Falha na comunicação da unidade externa.', solution: 'Verificar fiação e conectores. Checar placa outdoor.' },
+      { code: 'E8:00', title: 'Sobrecarga compressor', desc: 'Compressor sobrecarregado — proteção térmica atuou.', solution: 'Verificar carga de gás. Limpar condensador. Aguardar resfriar.' },
+      { code: 'E9:00', title: 'Alta pressão', desc: 'Pressostato de alta pressão atuou.', solution: 'Limpar condensador. Verificar ventilador externo. Checar carga.' },
+      { code: 'EA:00', title: 'Sensor outdoor', desc: 'Sensor de temperatura da unidade externa com falha.', solution: 'Medir resistência do sensor outdoor. Substituir.' },
+      { code: 'EE:00', title: 'Erro EEPROM', desc: 'Memória da placa eletrônica corrompida.', solution: 'Reset da placa. Trocar placa se persistir.' }
+    ]
+  },
+  {
+    name: 'Daikin', color: '#009639',    codes: [
+      { code: 'A1', title: 'PCB indoor defeituosa', desc: 'Placa eletrônica da unidade interna com falha.', solution: 'Verificar componentes da placa. Trocar placa eletrônica.' },
+      { code: 'A3', title: 'Nível de dreno anormal', desc: 'Bandeja de dreno cheia ou boia ativada.', solution: 'Limpar dreno. Verificar bomba de dreno. Desentupir tubulação.' },
+      { code: 'A5', title: 'Superaquecimento / congelamento', desc: 'Evaporador superaquecendo ou congelando.', solution: 'Verificar filtro de ar. Checar carga de gás. Verificar ventilador.' },
+      { code: 'A6', title: 'Motor do ventilador indoor', desc: 'Motor da turbina com falha ou bloqueado.', solution: 'Verificar motor e capacitor. Checar placa.' },
+      { code: 'C4', title: 'Sensor do trocador de calor', desc: 'Sensor de temperatura do evaporador com defeito.', solution: 'Medir resistência. Substituir sensor.' },
+      { code: 'C9', title: 'Sensor de temperatura do ar', desc: 'Sensor do ambiente interno com falha.', solution: 'Verificar conector. Medir resistência. Trocar sensor.' },
+      { code: 'E1', title: 'PCB outdoor defeituosa', desc: 'Placa da unidade externa com falha.', solution: 'Verificar componentes. Trocar placa outdoor.' },
+      { code: 'E3', title: 'Alta pressão', desc: 'Pressostato de alta atuou.', solution: 'Limpar condensador. Verificar ventilador. Checar gás.' },
+      { code: 'E4', title: 'Baixa pressão', desc: 'Pressostato de baixa atuou — possível falta de gás.', solution: 'Verificar vazamento. Recarregar gás.' },
+      { code: 'E5', title: 'Sobrecarga compressor', desc: 'Proteção de sobrecarga do compressor ativada.', solution: 'Medir corrente. Verificar carga de gás e capacitor.' },
+      { code: 'E6', title: 'Compressor travado', desc: 'Compressor não consegue partir — rotor bloqueado.', solution: 'Medir resistência das bobinas. Testar partida.' },
+      { code: 'E7', title: 'Ventilador outdoor', desc: 'Motor do ventilador externo com falha.', solution: 'Testar capacitor e motor. Verificar placa.' },
+      { code: 'F3', title: 'Alta temperatura descarga', desc: 'Temperatura de descarga do compressor muito elevada.', solution: 'Verificar carga de gás. Limpar condensador.' },
+      { code: 'H6', title: 'Sensor de posição do compressor', desc: 'Sensor de posição do compressor inverter com falha.', solution: 'Verificar fiação U, V, W. Trocar placa inverter.' },
+      { code: 'L3', title: 'Superaquecimento do quadro', desc: 'Temperatura interna do quadro elétrico acima do limite.', solution: 'Verificar ventilação da condensadora. Limpar filtro do quadro.' },
+      { code: 'L5', title: 'Sobrecorrente compressor', desc: 'Corrente do compressor acima do limite durante operação.', solution: 'Medir corrente. Verificar carga e compressor.' }
+    ]
+  },
+  {
+    name: 'Elgin', color: '#e31937',    codes: [
+      { code: 'E1', title: 'Sensor de temperatura indoor', desc: 'Sensor do ambiente interno com defeito.', solution: 'Medir resistência. Verificar conector. Substituir.' },
+      { code: 'E2', title: 'Sensor do evaporador', desc: 'Sensor da serpentina interna com falha.', solution: 'Checar fiação. Medir resistência. Trocar.' },
+      { code: 'E3', title: 'Comunicação indoor-outdoor', desc: 'Falha na comunicação entre unidades.', solution: 'Verificar fiação de comunicação e tensão.' },
+      { code: 'E4', title: 'Sensor do condensador', desc: 'Sensor da serpentina externa com defeito.', solution: 'Verificar conector na placa outdoor. Medir resistência.' },
+      { code: 'E5', title: 'Alta pressão', desc: 'Pressostato de alta atuou.', solution: 'Limpar condensador. Verificar ventilador. Checar gás.' },
+      { code: 'E6', title: 'Baixa pressão / falta de gás', desc: 'Pressão baixa — possível vazamento ou falta de gás.', solution: 'Verificar vazamento. Recarregar gás refrigerante.' },
+      { code: 'E7', title: 'Sobrecorrente do compressor', desc: 'Corrente do compressor acima do limite.', solution: 'Medir corrente. Verificar carga de gás, capacitor e compressor.' },
+      { code: 'E8', title: 'Motor do ventilador', desc: 'Motor do ventilador indoor ou outdoor com falha.', solution: 'Verificar capacitor e motor. Testar isolado.' },
+      { code: 'E9', title: 'Alta temperatura descarga', desc: 'Temperatura de descarga do compressor elevada.', solution: 'Verificar carga de gás. Limpar condensador.' }
+    ]
+  },
+  {
+    name: 'Consul', color: '#1a1a6e',    codes: [
+      { code: 'E1', title: 'Sensor de temperatura indoor', desc: 'Sensor do ambiente com circuito aberto ou curto.', solution: 'Medir resistência do sensor (~10kΩ a 25°C). Trocar se fora da faixa.' },
+      { code: 'E2', title: 'Sensor do evaporador', desc: 'Sensor da serpentina com defeito.', solution: 'Checar fiação e medir resistência.' },
+      { code: 'E3', title: 'Sensor do condensador', desc: 'Sensor outdoor com falha.', solution: 'Verificar na placa outdoor. Medir resistência.' },
+      { code: 'E4', title: 'Sensor de descarga', desc: 'Sensor de descarga do compressor.', solution: 'Verificar carga de gás e sensor.' },
+      { code: 'E6', title: 'Falha na comunicação', desc: 'Perda de comunicação indoor-outdoor.', solution: 'Verificar fiação de comunicação e tensão.' },
+      { code: 'E8', title: 'Sobrecorrente', desc: 'Corrente do compressor acima do normal.', solution: 'Medir corrente. Verificar carga e compressor.' },
+      { code: 'EA', title: 'Tensão anormal', desc: 'Tensão alta ou baixa na alimentação.', solution: 'Medir tensão na tomada. Verificar instalação elétrica.' },
+      { code: 'EC', title: 'Vazamento de gás', desc: 'Falta de refrigerante detectada.', solution: 'Localizar e reparar vazamento. Recarregar.' }
+    ]
+  },
+  {
+    name: 'Electrolux', color: '#041e42',    codes: [
+      { code: 'E1', title: 'Sensor de temperatura indoor', desc: 'Sensor do ambiente aberto ou em curto.', solution: 'Medir resistência. Verificar conector. Substituir sensor.' },
+      { code: 'E2', title: 'Sensor do evaporador', desc: 'Sensor da serpentina interna com defeito.', solution: 'Checar fiação. Medir resistência. Trocar.' },
+      { code: 'E3', title: 'Sensor do condensador', desc: 'Sensor outdoor com falha.', solution: 'Verificar conector na placa outdoor.' },
+      { code: 'E4', title: 'Sensor de descarga', desc: 'Sensor de descarga do compressor.', solution: 'Verificar carga de gás e sensor.' },
+      { code: 'E5', title: 'Sobrecorrente', desc: 'Compressor em sobrecarga.', solution: 'Medir corrente. Verificar carga de gás.' },
+      { code: 'E6', title: 'Comunicação', desc: 'Falha na comunicação indoor-outdoor.', solution: 'Verificar fiação e tensão.' },
+      { code: 'E8', title: 'Ventilador indoor', desc: 'Motor do ventilador interno com falha.', solution: 'Verificar capacitor e motor.' },
+      { code: 'EA', title: 'Tensão anormal', desc: 'Tensão de alimentação fora da faixa.', solution: 'Medir tensão. Verificar instalação elétrica.' },
+      { code: 'EC', title: 'Vazamento de gás', desc: 'Falta de refrigerante.', solution: 'Localizar vazamento. Reparar e recarregar.' },
+      { code: 'EP', title: 'Alta pressão', desc: 'Proteção de alta pressão ativada.', solution: 'Limpar condensador. Verificar ventilador e carga de gás.' }
+    ]
+  },
+  {
+    name: 'Hitachi', color: '#e60027',    codes: [
+      { code: '01', title: 'Comunicação indoor-outdoor', desc: 'Falha na comunicação entre unidades.', solution: 'Verificar fiação de comunicação. Checar placas.' },
+      { code: '02', title: 'Sensor indoor', desc: 'Sensor de temperatura do ambiente com defeito.', solution: 'Medir resistência. Substituir sensor.' },
+      { code: '03', title: 'Sensor do evaporador', desc: 'Sensor da serpentina interna com falha.', solution: 'Checar fiação e medir resistência.' },
+      { code: '04', title: 'Sensor outdoor', desc: 'Sensor de temperatura da unidade externa.', solution: 'Verificar conector e medir resistência.' },
+      { code: '05', title: 'Sensor do condensador', desc: 'Sensor de temperatura do condensador com defeito.', solution: 'Medir resistência. Substituir.' },
+      { code: '06', title: 'Alta pressão', desc: 'Pressostato de alta atuou.', solution: 'Limpar condensador. Verificar ventilador e carga de gás.' },
+      { code: '07', title: 'Baixa pressão', desc: 'Pressostato de baixa atuou.', solution: 'Verificar vazamento. Recarregar gás.' },
+      { code: '08', title: 'Falha do compressor', desc: 'Compressor com defeito elétrico ou mecânico.', solution: 'Medir resistência das bobinas. Testar partida.' },
+      { code: '09', title: 'Sobrecarga', desc: 'Corrente do compressor acima do limite.', solution: 'Medir corrente. Verificar carga de gás e capacitor.' },
+      { code: '10', title: 'Alta temperatura descarga', desc: 'Descarga do compressor superaquecida.', solution: 'Verificar carga de gás. Limpar condensador.' },
+      { code: '13', title: 'Ventilador indoor', desc: 'Motor do ventilador interno com falha.', solution: 'Verificar capacitor e motor.' },
+      { code: '19', title: 'Ventilador outdoor', desc: 'Motor do ventilador externo com falha.', solution: 'Testar capacitor e motor.' }
+    ]
+  },
+  {
+    name: 'Panasonic', color: '#0068b7',    codes: [
+      { code: 'H00', title: 'Sensor indoor', desc: 'Sensor de temperatura do ambiente com defeito.', solution: 'Medir resistência. Verificar conector. Substituir.' },
+      { code: 'H11', title: 'Comunicação indoor-outdoor', desc: 'Falha na comunicação entre unidades.', solution: 'Verificar fiação de comunicação e tensão.' },
+      { code: 'H14', title: 'Sensor de temperatura do ar', desc: 'Sensor do ar de retorno com falha.', solution: 'Medir resistência. Trocar sensor.' },
+      { code: 'H15', title: 'Sensor do compressor', desc: 'Sensor de temperatura do compressor com defeito.', solution: 'Verificar sensor na descarga. Medir resistência.' },
+      { code: 'H16', title: 'Sobrecorrente', desc: 'Sensor de corrente detectou sobrecarga.', solution: 'Medir corrente do compressor. Verificar carga de gás.' },
+      { code: 'H19', title: 'Ventilador indoor', desc: 'Motor do ventilador interno com falha.', solution: 'Verificar capacitor e motor. Checar placa.' },
+      { code: 'H23', title: 'Sensor do evaporador', desc: 'Sensor da serpentina interna com defeito.', solution: 'Checar fiação. Medir resistência. Trocar.' },
+      { code: 'H27', title: 'Sensor outdoor', desc: 'Sensor de temperatura da unidade externa.', solution: 'Medir resistência do sensor outdoor.' },
+      { code: 'H98', title: 'Alta pressão', desc: 'Proteção de alta pressão ativada.', solution: 'Limpar condensador. Verificar ventilador e carga.' },
+      { code: 'H99', title: 'Proteção contra congelamento', desc: 'Evaporador congelando — proteção ativada.', solution: 'Verificar filtro de ar. Checar carga de gás. Verificar ventilador.' },
+      { code: 'F91', title: 'Circuito de refrigeração', desc: 'Anomalia no ciclo de refrigeração.', solution: 'Verificar pressões. Checar válvula de expansão e carga de gás.' },
+      { code: 'F93', title: 'Falha no compressor', desc: 'Compressor com defeito — não parte ou trava.', solution: 'Medir resistência das bobinas. Testar partida.' },
+      { code: 'F96', title: 'IPM superaquecimento', desc: 'Módulo IPM do inverter superaquecido.', solution: 'Verificar ventilação da condensadora. Trocar placa inverter.' },
+      { code: 'F97', title: 'Proteção do compressor', desc: 'Compressor em modo de proteção — não permite partida.', solution: 'Aguardar resfriar. Verificar carga de gás e ventilação.' }
+    ]
+  },
+  {
+    name: 'Springer', color: '#ff6600',    codes: [
+      { code: 'E0', title: 'Falha na EEPROM', desc: 'Memória da placa eletrônica com erro.', solution: 'Reset da placa. Trocar se persistir.' },
+      { code: 'E1', title: 'Sensor do evaporador', desc: 'Sensor da serpentina interna com defeito.', solution: 'Medir resistência. Verificar conector. Substituir.' },
+      { code: 'E2', title: 'Sensor indoor', desc: 'Sensor de temperatura do ambiente com falha.', solution: 'Checar sensor e fiação. Medir resistência.' },
+      { code: 'E3', title: 'Sensor do condensador', desc: 'Sensor outdoor com defeito.', solution: 'Verificar na placa outdoor. Medir resistência.' },
+      { code: 'E4', title: 'Sensor de descarga', desc: 'Sensor de descarga do compressor.', solution: 'Verificar carga de gás e sensor.' },
+      { code: 'E5', title: 'Comunicação', desc: 'Falha na comunicação indoor-outdoor.', solution: 'Verificar fiação. Checar tensão nas placas.' },
+      { code: 'E6', title: 'Ventilador externo', desc: 'Motor da condensadora com falha.', solution: 'Testar capacitor e motor.' },
+      { code: 'E8', title: 'Sobrecorrente', desc: 'Corrente acima do limite.', solution: 'Medir corrente. Verificar carga e compressor.' },
+      { code: 'E9', title: 'Baixa tensão', desc: 'Tensão de alimentação abaixo do mínimo.', solution: 'Medir tensão. Verificar fiação e disjuntor.' },
+      { code: 'EC', title: 'Vazamento de gás', desc: 'Falta de refrigerante detectada.', solution: 'Localizar vazamento. Reparar e recarregar.' },
+      { code: 'EP', title: 'Alta pressão', desc: 'Pressostato de alta atuou.', solution: 'Limpar condensador. Verificar ventilador e carga.' }
+    ]
+  },
+  {
+    name: 'Philco', color: '#c8102e',    codes: [
+      { code: 'E0', title: 'Erro de EEPROM', desc: 'Memória da placa com falha.', solution: 'Reset da placa. Trocar se persistir.' },
+      { code: 'E1', title: 'Sensor indoor', desc: 'Sensor de temperatura do ambiente com defeito.', solution: 'Medir resistência. Substituir sensor.' },
+      { code: 'E2', title: 'Sensor do evaporador', desc: 'Sensor da serpentina interna com falha.', solution: 'Checar fiação. Medir resistência. Trocar.' },
+      { code: 'E3', title: 'Sensor do condensador', desc: 'Sensor outdoor com defeito.', solution: 'Verificar na placa outdoor.' },
+      { code: 'E4', title: 'Sensor de descarga', desc: 'Sensor de descarga do compressor.', solution: 'Verificar carga de gás e sensor.' },
+      { code: 'E5', title: 'Sobrecorrente', desc: 'Compressor em sobrecarga.', solution: 'Medir corrente. Verificar carga e capacitor.' },
+      { code: 'E6', title: 'Comunicação', desc: 'Falha indoor-outdoor.', solution: 'Verificar fiação e tensão.' },
+      { code: 'F0', title: 'Falta de gás', desc: 'Baixa carga de refrigerante.', solution: 'Verificar vazamento. Recarregar.' },
+      { code: 'H3', title: 'Sobrecorrente', desc: 'Corrente acima do limite.', solution: 'Medir corrente. Verificar compressor.' },
+      { code: 'H5', title: 'IPM', desc: 'Módulo de potência com defeito.', solution: 'Trocar placa inverter.' }
+    ]
+  },
+  {
+    name: 'TCL', color: '#003c71',    codes: [
+      { code: 'E0', title: 'EEPROM', desc: 'Memória da placa com falha.', solution: 'Reset ou trocar placa.' },
+      { code: 'E1', title: 'Sensor indoor', desc: 'Sensor de temperatura do ambiente.', solution: 'Medir resistência. Substituir.' },
+      { code: 'E2', title: 'Sensor do evaporador', desc: 'Sensor da serpentina interna.', solution: 'Checar e substituir.' },
+      { code: 'E3', title: 'Sensor do condensador', desc: 'Sensor outdoor.', solution: 'Verificar e substituir.' },
+      { code: 'E5', title: 'Sobrecorrente', desc: 'Compressor em sobrecarga.', solution: 'Medir corrente. Verificar carga de gás.' },
+      { code: 'E6', title: 'Comunicação', desc: 'Falha indoor-outdoor.', solution: 'Verificar fiação e tensão.' },
+      { code: 'E8', title: 'Ventilador indoor', desc: 'Motor do ventilador com falha.', solution: 'Verificar capacitor e motor.' },
+      { code: 'EC', title: 'Vazamento', desc: 'Falta de refrigerante.', solution: 'Localizar e reparar vazamento.' }
+    ]
+  },
+  {
+    name: 'Agratto', color: '#00a651',
+    codes: [
+      { code: 'E0', title: 'EEPROM', desc: 'Memória da placa com falha.', solution: 'Reset da placa. Trocar se persistir.' },
+      { code: 'E1', title: 'Sensor indoor', desc: 'Sensor de temperatura do ambiente com defeito.', solution: 'Medir resistência. Verificar conector. Substituir.' },
+      { code: 'E2', title: 'Sensor do evaporador', desc: 'Sensor da serpentina interna com falha.', solution: 'Checar fiação. Medir resistência. Trocar.' },
+      { code: 'E3', title: 'Sensor do condensador', desc: 'Sensor da serpentina externa com defeito.', solution: 'Verificar resistência e conector.' },
+      { code: 'E4', title: 'Sobrecorrente do compressor', desc: 'Compressor consumindo acima do normal.', solution: 'Medir corrente. Verificar capacitor e carga de gás.' },
+      { code: 'E5', title: 'Comunicação indoor-outdoor', desc: 'Falha na comunicação entre unidades.', solution: 'Verificar fiação de comunicação e tensão.' },
+      { code: 'E6', title: 'Motor do ventilador indoor', desc: 'Motor da turbina com falha.', solution: 'Verificar capacitor e motor. Substituir se travado.' },
+      { code: 'E7', title: 'Sobrecarga', desc: 'Proteção térmica atuada.', solution: 'Verificar temperatura do condensador. Limpar serpentina.' },
+      { code: 'F1', title: 'Sensor de descarga', desc: 'Sensor de temperatura de descarga com defeito.', solution: 'Medir resistência. Substituir sensor.' },
+      { code: 'F3', title: 'Ventilador outdoor', desc: 'Motor do ventilador externo com falha.', solution: 'Verificar capacitor e motor.' }
+    ]
+  },
+  {
+    name: 'Hisense', color: '#00a0e9',
+    codes: [
+      { code: 'E1', title: 'Sensor indoor', desc: 'Sensor de temperatura do ambiente com defeito.', solution: 'Medir resistência. Verificar conector. Substituir.' },
+      { code: 'E2', title: 'Sensor do evaporador', desc: 'Sensor da serpentina interna com falha.', solution: 'Checar fiação. Medir resistência. Trocar.' },
+      { code: 'E3', title: 'Sensor do condensador', desc: 'Sensor da serpentina externa com defeito.', solution: 'Verificar resistência e conector.' },
+      { code: 'E5', title: 'Comunicação indoor-outdoor', desc: 'Falha na comunicação entre unidades.', solution: 'Verificar fiação e tensão.' },
+      { code: 'E7', title: 'Conflito de modo', desc: 'Unidades em modos diferentes (multi-split).', solution: 'Ajustar modos iguais em todas as unidades.' },
+      { code: 'EC', title: 'Vazamento de refrigerante', desc: 'Baixa carga de gás.', solution: 'Localizar e reparar vazamento. Recarregar.' },
+      { code: 'F1', title: 'Sensor de descarga', desc: 'Sensor de temperatura de descarga alta.', solution: 'Medir resistência. Substituir.' },
+      { code: 'F2', title: 'Sensor de sucção', desc: 'Sensor de temperatura de sucção com defeito.', solution: 'Verificar sensor e fiação.' },
+      { code: 'F5', title: 'Sobrecarga compressor', desc: 'Compressor em proteção.', solution: 'Verificar carga de gás, limpeza, corrente.' },
+      { code: 'F7', title: 'Falha no inverter', desc: 'Módulo inverter com falha.', solution: 'Verificar placa inversora. Medir IGBT.' },
+      { code: 'FC', title: 'Alta pressão', desc: 'Pressão de descarga acima do limite.', solution: 'Verificar condensador, ventilador, carga de gás.' },
+      { code: 'U7', title: 'Falha de fase', desc: 'Falta de fase ou inversão.', solution: 'Verificar alimentação trifásica.' }
+    ]
+  },
+  {
+    name: 'Mitsubishi', color: '#e60012',
+    codes: [
+      { code: 'E0/E3', title: 'Comunicação', desc: 'Falha na comunicação entre controle e placa.', solution: 'Verificar fiação e conectores.' },
+      { code: 'E1/E2', title: 'Controle remoto', desc: 'Falha no controle remoto ou receptor.', solution: 'Verificar pilhas, receptor IR e fiação.' },
+      { code: 'E6', title: 'Sensor indoor', desc: 'Sensor de temperatura do ambiente com defeito.', solution: 'Medir resistência. Substituir.' },
+      { code: 'E7', title: 'Sensor do evaporador', desc: 'Sensor da serpentina interna com falha.', solution: 'Checar sensor e fiação.' },
+      { code: 'E9', title: 'Comunicação indoor-outdoor', desc: 'Falha na comunicação entre unidades.', solution: 'Verificar fiação de comunicação e tensão.' },
+      { code: 'EA', title: 'Sensor outdoor', desc: 'Sensor de temperatura da unidade externa com defeito.', solution: 'Medir resistência. Substituir sensor.' },
+      { code: 'Eb', title: 'Sensor de descarga', desc: 'Sensor de temperatura de descarga com falha.', solution: 'Verificar sensor e compressor.' },
+      { code: 'P1', title: 'Sobrecorrente', desc: 'Compressor em sobrecarga.', solution: 'Medir corrente, carga de gás, limpeza.' },
+      { code: 'P2/P4', title: 'Alta temperatura', desc: 'Proteção por alta temperatura de descarga.', solution: 'Verificar gás, ventilador, serpentina.' },
+      { code: 'P6', title: 'Anti-gelo', desc: 'Proteção contra congelamento da serpentina.', solution: 'Verificar filtro, ventilador, sensor.' },
+      { code: 'P8', title: 'Anomalia na tubulação', desc: 'Proteção por temperatura de tubulação.', solution: 'Verificar gás, obstrução, serpentinas.' },
+      { code: 'U2', title: 'Tensão anormal', desc: 'Tensão da fonte fora da faixa.', solution: 'Verificar tensão da rede. Instalar estabilizador.' }
+    ]
+  }
+];
+
+let activeBrand = null;
+
+function init() {
+  let totalCodes = 0;
+  BRANDS.forEach(b => totalCodes += b.codes.length);
+  document.getElementById('stat-brands').textContent = BRANDS.length;
+  document.getElementById('stat-codes').textContent = totalCodes;
+  document.getElementById('stat-results').textContent = totalCodes;
+  renderChips();
+  renderBrands(BRANDS);
+}
+
+function renderChips() {
+  const el = document.getElementById('brand-chips');
+  el.innerHTML = `<div class="brand-chip ${!activeBrand ? 'active' : ''}" onclick="selectBrand(null)">Todas</div>` +
+    BRANDS.map(b => `<div class="brand-chip ${activeBrand === b.name ? 'active' : ''}" onclick="selectBrand('${b.name}')">${b.name}</div>`).join('');
+}
+
+function selectBrand(name) {
+  activeBrand = name;
+  renderChips();
+  filterCodes();
+}
+
+function filterCodes() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  let filtered = BRANDS;
+
+  if (activeBrand) {
+    filtered = BRANDS.filter(b => b.name === activeBrand);
+  }
+
+  if (q) {
+    filtered = filtered.map(brand => {
+      const codes = brand.codes.filter(c =>
+        c.code.toLowerCase().includes(q) ||
+        c.title.toLowerCase().includes(q) ||
+        c.desc.toLowerCase().includes(q) ||
+        c.solution.toLowerCase().includes(q)
+      );
+      return codes.length > 0 ? { ...brand, codes } : null;
+    }).filter(Boolean);
+  }
+
+  let totalResults = 0;
+  filtered.forEach(b => totalResults += b.codes.length);
+  document.getElementById('stat-results').textContent = totalResults;
+
+  renderBrands(filtered);
+}
+
+function renderBrands(brands) {
+  const el = document.getElementById('results');
+  if (brands.length === 0) {
+    el.innerHTML = `<div class="no-results">
+      <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <div>Nenhum código encontrado</div>
+    </div>`;
+    return;
+  }
+
+  const isSearch = document.getElementById('search').value.trim() !== '';
+  el.innerHTML = brands.map(brand => `
+    <div class="brand-section">
+      <div class="brand-header ${isSearch || (activeBrand && brands.length === 1) ? 'open' : ''}" onclick="toggleBrand(this)">
+        <div class="brand-logo">${BRAND_SVGS[brand.name] ? `<img src="${BRAND_SVGS[brand.name]}" alt="${brand.name}">` : `<div style="width:100%;height:100%;background:${brand.color};border-radius:inherit;display:flex;align-items:center;justify-content:center;font-weight:800;color:white">${brand.name.substring(0,2).toUpperCase()}</div>`}</div>
+        <div class="brand-name">${brand.name}</div>
+        <div class="brand-count">${brand.codes.length} códigos</div>
+        <div class="brand-arrow">▼</div>
+      </div>
+      <div class="codes-list ${isSearch || (activeBrand && brands.length === 1) ? 'open' : ''}">
+        ${brand.codes.map(c => `
+          <div class="code-card">
+            <div class="code-top">
+              <div class="code-badge">${c.code}</div>
+              <div class="code-info">
+                <div class="code-title">${c.title}</div>
+                <div class="code-desc">${c.desc}</div>
+                <div class="code-solution"><strong>Solução:</strong> ${c.solution}</div>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleBrand(el) {
+  el.classList.toggle('open');
+  el.nextElementSibling.classList.toggle('open');
+}
+
+init();
+
+
+</script>
+<script src="/dock-bundle.js"></script>
+<script>
+window.__mountLiquidDock('liquid-dock', {
+  tabs: [
+    { id: 'home', label: 'Home' },
+    { id: 'defeitos', label: 'Defeitos' },
+    { id: 'queue', label: 'Enviar' },
+    { id: 'clients', label: 'Clientes' },
+    { id: 'settings', label: 'Config' }
+  ],
+  activeTab: 1,
+  urls: { home: '/', queue: '/', clients: '/', settings: '/' },
+  onTabChange: function(id) {}
+});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+</script>
+</body>
+</html>

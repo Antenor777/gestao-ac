@@ -1,0 +1,177 @@
+[
+  {
+    "id": "f3d4469a-74d1-4895-9e9b-7df48a10fbca",
+    "number": 1,
+    "clientId": "d8c16e15-91cd-42fc-99a2-ef6387dbfa1c",
+    "clientName": "Carlos Santos",
+    "clientPhone": "11977665544",
+    "clientAddress": "Rua Palmeiras 789",
+    "clientDocument": "",
+    "items": [
+      {
+        "catalogId": "f614b688-36e3-4c53-b8bb-7a7f1920d2b8",
+        "name": "Split 12000 BTU Inverter",
+        "description": "Ar-condicionado split hi-wall inverter",
+        "photo": "",
+        "quantity": 1,
+        "unitPrice": 2290,
+        "total": 2290
+      },
+      {
+        "catalogId": "d9b2c070-6892-4ff6-9a53-aba4020db1ef",
+        "name": "Kit de Instalação Completo",
+        "description": "Tubulação, suporte, dreno, fita, cabo PP",
+        "photo": "",
+        "quantity": 1,
+        "unitPrice": 180,
+        "total": 180
+      },
+      {
+        "catalogId": "22de13f5-57c3-4b11-88fa-329878298735",
+        "name": "Mão de obra — Instalação",
+        "description": "Instalação padrão até 3m de tubulação",
+        "photo": "",
+        "quantity": 1,
+        "unitPrice": 350,
+        "total": 350
+      }
+    ],
+    "subtotal": 2820,
+    "discount": 0,
+    "total": 2820,
+    "notes": "Inclui limpeza de filtros na instalação",
+    "validDays": 15,
+    "validUntil": "2027-01-13",
+    "status": "draft",
+    "createdAt": "2026-12-29",
+    "sentAt": null,
+    "paymentMethod": "PIX",
+    "serviceDate": "2026-12-30",
+    "warranty": "3 meses (90 dias)"
+  },
+  {
+    "id": "928f4f3f-20f5-406e-a2e6-cfc18c821056",
+    "number": 2,
+    "clientId": "ad275f1f-6cc7-47fc-b2af-9f404674f136",
+    "clientName": "Ana Costa",
+    "clientPhone": "11966554433",
+    "clientAddress": "Rua das Acácias 321",
+    "clientDocument": "",
+    "items": [
+      {
+        "catalogId": "cf1a4bbb-78f0-4c96-983d-e08cb4d2729c",
+        "name": "Carga de gás R410A",
+        "description": "Recarga completa de gás refrigerante",
+        "photo": "",
+        "quantity": 1,
+        "unitPrice": 250,
+        "total": 250
+      }
+    ],
+    "subtotal": 250,
+    "discount": 50,
+    "total": 200,
+    "notes": "",
+    "validDays": 3,
+    "validUntil": "2027-01-01",
+    "status": "draft",
+    "createdAt": "2026-12-29",
+    "sentAt": null,
+    "paymentMethod": "",
+    "serviceDate": "",
+    "warranty": ""
+  },
+  {
+    "id": "58150f4f-91c4-417c-bdd5-1e607f9aee3b",
+    "number": 3,
+    "clientId": "ad275f1f-6cc7-47fc-b2af-9f404674f136",
+    "clientName": "Ana Costa",
+    "clientPhone": "11966554433",
+    "clientAddress": "Rua das Acácias 321",
+    "clientDocument": "",
+    "items": [
+      {
+        "catalogId": "cf1a4bbb-78f0-4c96-983d-e08cb4d2729c",
+        "name": "Carga de gás R410A",
+        "description": "Recarga completa de gás refrigerante",
+        "photo": "",
+        "quantity": 1,
+        "unitPrice": 250,
+        "total": 250
+      }
+    ],
+    "subtotal": 250,
+    "discount": 50,
+    "total": 200,
+    "notes": "",
+    "validDays": 15,
+    "validUntil": "2027-01-13",
+    "status": "draft",
+    "createdAt": "2026-12-29",
+    "sentAt": null,
+    "paymentMethod": "PIX",
+    "serviceDate": "",
+    "warranty": "90 dias"
+  },
+  {
+    "id": "640681a7-74ea-4a85-8620-2dd6a1996f70",
+    "number": 4,
+    "clientId": "ad275f1f-6cc7-47fc-b2af-9f404674f136",
+    "clientName": "Ana Costa",
+    "clientPhone": "11966554433",
+    "clientAddress": "Rua das Acácias 321",
+    "clientDocument": "",
+    "items": [
+      {
+        "catalogId": "d9b2c070-6892-4ff6-9a53-aba4020db1ef",
+        "name": "Kit de Instalação Completo",
+        "description": "Tubulação, suporte, dreno, fita, cabo PP",
+        "photo": "",
+        "quantity": 1,
+        "unitPrice": 180,
+        "total": 180
+      }
+    ],
+    "subtotal": 180,
+    "discount": 38,
+    "total": 142,
+    "notes": "",
+    "validDays": 15,
+    "validUntil": "2027-01-13",
+    "status": "sent",
+    "createdAt": "2026-12-29",
+    "sentAt": "2026-12-29"
+  },
+  {
+    "id": "5ce676a7-574c-494c-85ef-14c427f5e3bb",
+    "number": 5,
+    "clientId": null,
+    "clientName": "Julio",
+    "clientPhone": "81998617318",
+    "clientAddress": "",
+    "clientDocument": "",
+    "items": [
+      {
+        "catalogId": "cf1a4bbb-78f0-4c96-983d-e08cb4d2729c",
+        "name": "Carga de gás R410A",
+        "description": "Recarga completa de gás refrigerante",
+        "photo": "",
+        "quantity": 1,
+        "unitPrice": 250,
+        "total": 250
+      }
+    ],
+    "subtotal": 250,
+    "discount": 50,
+    "total": 200,
+    "notes": "",
+    "validDays": 15,
+    "validUntil": "2027-01-13",
+    "status": "sent",
+    "createdAt": "2026-12-29",
+    "sentAt": "2026-12-29",
+    "paymentMethod": "",
+    "serviceDate": "",
+    "warranty": ""
+  }
+]

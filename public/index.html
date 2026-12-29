@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#007AFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <title>Gestão AC</title>
+  <link rel="stylesheet" href="/design-system.css?v=11">
+  <link rel="stylesheet" href="/dock-bundle.css">
+  <style>
+    :root {
+      --blue: var(--color-primary);
+      --blue-light: var(--color-primary-light);
+      --blue-dark: var(--color-primary-dark);
+      --green: var(--color-success);
+      --red: var(--color-danger);
+      --red-light: var(--color-danger-bg);
+      --orange: var(--color-warning);
+      --whatsapp: var(--color-whatsapp);
+      --gray-50: #f9fafb;
+      --gray-100: var(--color-border-light);
+      --gray-200: var(--color-border);
+      --gray-300: #d1d5db;
+      --gray-400: var(--color-text-tertiary);
+      --gray-500: var(--color-text-secondary);
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: var(--color-text-primary);
+      --shadow: var(--shadow-md);
+      --shadow-lg: var(--shadow-lg);
+      --radius: var(--radius-md);
+    }
+    /* Header override — Apple Fitness style large title */
+
+    /* dock, page, nav-item, nav-badge — from design-system.css */
+
+    /* QUEUE CARD — glass */
+    .queue-card {
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      border-radius: var(--radius);
+      margin-bottom: var(--space-150);
+      border: 0.5px solid var(--glass-border);
+      box-shadow: var(--shadow-glass);
+      overflow: hidden;
+    }
+    .queue-card.has-warning { border-left: var(--space-050) solid var(--orange); }
+    .queue-top {
+      padding: var(--space-200);
+      display: flex;
+      align-items: center;
+      gap: var(--space-150);
+    }
+    .queue-avatar {
+      width: var(--touch-min);
+      height: var(--touch-min);
+      border-radius: var(--radius-full);
+      background: var(--blue);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: var(--weight-bold);
+      font-size: var(--text-xl);
+      flex-shrink: 0;
+    }
+    .queue-info { flex: 1; min-width: 0; }
+    .queue-name { font-weight: var(--weight-bold); font-size: var(--text-lg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .queue-meta { font-size: var(--text-sm); color: var(--gray-500); margin-top: var(--space-025); }
+    .queue-warning { font-size: var(--text-xs); color: var(--orange); font-weight: var(--weight-semibold); margin-top: var(--space-025); }
+    .queue-attempt { background: var(--orange); color: white; font-size: 10px; padding: var(--space-025) var(--space-100); border-radius: var(--radius-full); font-weight: var(--weight-bold); }
+
+    .queue-message {
+      padding: 0 var(--space-200);
+      margin-bottom: var(--space-150);
+    }
+    .queue-message-toggle {
+      font-size: var(--text-sm);
+      color: var(--blue);
+      cursor: pointer;
+      font-weight: var(--weight-semibold);
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    .queue-message-text {
+      display: none;
+      font-size: var(--text-sm);
+      color: var(--gray-600);
+      background: var(--gray-50);
+      padding: var(--space-100) var(--space-150);
+      border-radius: var(--radius-sm);
+      margin-top: var(--space-100);
+      line-height: var(--leading-normal);
+    }
+    .queue-message-text.show { display: block; }
+
+    .queue-actions {
+      display: flex;
+      border-top: 1px solid var(--gray-100);
+    }
+    .queue-btn {
+      flex: 1;
+      padding: var(--space-150) var(--space-100);
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: var(--text-base);
+      font-weight: var(--weight-semibold);
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-100);
+      min-height: var(--space-600);
+      transition: background 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .queue-btn:active { background: var(--gray-50); }
+    .queue-btn svg { width: var(--space-250); height: var(--space-250); }
+    .queue-btn-whatsapp { color: var(--whatsapp); flex: 2; background: var(--color-whatsapp-bg); }
+    .queue-btn-whatsapp:active { background: var(--color-success-bg); }
+    .queue-btn-skip { color: var(--gray-500); border-left: 1px solid var(--gray-100); }
+    .queue-btn-block { color: var(--red); border-left: 1px solid var(--gray-100); }
+    .queue-btn-accept { color: var(--green); border-left: 1px solid var(--gray-100); }
+
+    .empty-check { font-size: var(--space-600); margin-bottom: var(--space-150); display: block; }
+
+    /* search, forms, buttons, tabs — from design-system.css */
+
+    .client-item {
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      border-radius: var(--radius);
+      padding: var(--space-150) var(--space-200);
+      margin-bottom: var(--space-100);
+      border: 0.5px solid var(--glass-border);
+      box-shadow: var(--shadow-glass);
+      display: flex;
+      align-items: center;
+      gap: var(--space-150);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.15s ease;
+    }
+    .client-item:active { transform: scale(0.985); }
+    .client-item.blacklisted { opacity: 0.6; border-left: var(--space-050) solid var(--red); }
+    .client-avatar {
+      width: var(--space-500);
+      height: var(--space-500);
+      border-radius: var(--radius-full);
+      background: var(--blue);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: var(--weight-bold);
+      font-size: var(--text-lg);
+      flex-shrink: 0;
+    }
+    .client-avatar.blacklisted { background: var(--red); }
+    .client-info { flex: 1; min-width: 0; }
+    .client-name { font-weight: var(--weight-semibold); font-size: var(--text-md); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .client-phone { font-size: var(--text-sm); color: var(--gray-500); }
+    .client-badge { font-size: var(--text-xs); padding: var(--space-025) var(--space-100); border-radius: var(--radius-full); font-weight: var(--weight-semibold); }
+    .badge-active { background: var(--color-success-bg); color: var(--green); }
+    .badge-blacklisted { background: var(--red-light); color: var(--red); }
+
+    /* card, card-title — from design-system.css */
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-050);
+      color: var(--blue);
+      font-weight: var(--weight-semibold);
+      font-size: var(--text-base);
+      cursor: pointer;
+      background: none;
+      border: none;
+      margin-bottom: var(--space-150);
+    }
+
+    .detail-header { text-align: center; padding: var(--space-250) 0; }
+    .detail-avatar { width: var(--space-800); height: var(--space-800); border-radius: var(--radius-full); background: var(--blue); color: white; display: flex; align-items: center; justify-content: center; font-weight: var(--weight-bold); font-size: var(--text-3xl); margin: 0 auto var(--space-150); }
+    .detail-avatar.blacklisted { background: var(--red); }
+    .detail-name { font-size: var(--text-2xl); font-weight: var(--weight-bold); }
+    .detail-phone { color: var(--gray-500); font-size: var(--text-base); }
+    .detail-actions { display: flex; gap: var(--space-100); justify-content: center; margin-top: var(--space-150); flex-wrap: wrap; }
+    .service-item { padding: var(--space-150) 0; border-bottom: 1px solid var(--gray-100); display: flex; justify-content: space-between; align-items: center; }
+    .service-type { font-weight: var(--weight-semibold); font-size: var(--text-base); }
+    .service-date { font-size: var(--text-sm); color: var(--gray-500); }
+    .service-badge { font-size: var(--text-xs); padding: var(--space-025) var(--space-100); border-radius: var(--radius-full); font-weight: var(--weight-semibold); }
+    .badge-installation { background: var(--color-primary-bg); color: var(--blue); }
+    .badge-maintenance { background: var(--color-success-bg); color: var(--green); }
+
+    /* modal, modal-header, modal-title, modal-close — from design-system.css */
+
+    .skip-options { display: flex; flex-direction: column; gap: var(--space-100); }
+    .skip-option {
+      padding: var(--space-150) var(--space-200);
+      border: 0.5px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+      font-size: var(--text-md);
+      text-align: left;
+      font-family: inherit;
+      transition: all 0.2s;
+      min-height: var(--space-600);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .skip-option:active { background: var(--color-primary-bg); border-color: var(--color-primary); }
+
+    /* HOME DASHBOARD — Apple Fitness style */
+    .home-kpis {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      border-radius: 16px;
+      padding: 16px;
+      border: 0.5px solid var(--glass-border);
+      box-shadow: var(--shadow-glass);
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kpi-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+    .kpi-subtitle {
+      font-size: 13px;
+      color: var(--color-text-tertiary);
+      margin-top: 2px;
+    }
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 700;
+      margin-top: 8px;
+      color: var(--color-text-primary);
+      letter-spacing: -0.5px;
+    }
+    .kpi-value.green { color: var(--color-success); }
+    .kpi-value.blue { color: var(--color-primary); }
+    .kpi-value.orange { color: var(--color-warning); }
+    .kpi-value.red { color: var(--color-danger); }
+    .kpi-unit {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .home-section {
+      margin-bottom: 20px;
+    }
+    .home-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .home-section-header h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      margin: 0;
+    }
+    .service-row {
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 8px;
+      border: 0.5px solid var(--glass-border);
+      box-shadow: var(--shadow-glass);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.15s ease;
+    }
+    .service-row:active { transform: scale(0.985); }
+    .service-row .srv-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .srv-icon.installation { background: var(--color-primary-bg); color: var(--color-primary); }
+    .srv-icon.maintenance { background: var(--color-success-bg); color: var(--color-success); }
+    .service-row .srv-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .srv-info .srv-client {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .srv-info .srv-desc {
+      font-size: 12px;
+      color: var(--color-text-secondary);
+      margin-top: 2px;
+    }
+    .srv-info .srv-date {
+      font-size: 11px;
+      color: var(--color-text-tertiary);
+      margin-top: 2px;
+    }
+    .service-row .srv-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .srv-right .srv-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-text-primary);
+    }
+    .srv-right .srv-status {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-top: 4px;
+      display: inline-block;
+    }
+    .srv-status.paid { background: var(--color-success-bg); color: var(--color-success); }
+    .srv-status.pending { background: var(--color-warning-bg); color: var(--color-warning); }
+    .srv-status.none { background: rgba(107,114,128,0.1); color: var(--color-text-tertiary); }
+    .srv-confirm-btn {
+      font-size: 11px;
+      padding: 4px 10px;
+      border: none;
+      border-radius: 8px;
+      background: var(--color-success);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+      box-shadow: 0 1px 4px rgba(52,199,89,0.3);
+    }
+
+    .home-shortcuts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .shortcut-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      border-radius: 16px;
+      padding: 14px 16px;
+      border: 0.5px solid var(--glass-border);
+      box-shadow: var(--shadow-glass);
+      text-decoration: none;
+      color: var(--color-text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      transition: transform 0.15s ease;
+    }
+    .shortcut-card:active { transform: scale(0.96); }
+    .shortcut-card svg { color: var(--color-primary); flex-shrink: 0; }
+
+    @media (max-width: 374px) {
+      .queue-btn { font-size: var(--text-sm); padding: var(--space-150) var(--space-050); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Resumo</h1>
+</div>
+
+<!-- HOME DASHBOARD -->
+<div id="page-home" class="page active">
+  <div class="home-kpis" id="home-kpis"></div>
+
+  <div class="home-shortcuts">
+    <a href="/orcamentos.html" class="shortcut-card">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      <span>Orçamentos</span>
+    </a>
+    <a href="/defeitos.html" class="shortcut-card">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+      <span>Defeitos</span>
+    </a>
+  </div>
+
+  <div class="home-section">
+    <div class="home-section-header">
+      <h3>Serviços recentes</h3>
+      <button class="btn btn-sm" onclick="showNewServiceModal()" style="font-size:12px;padding:6px 12px;background:var(--color-primary);color:#fff;border:none;border-radius:8px">+ Serviço</button>
+    </div>
+    <div id="home-services-list"></div>
+  </div>
+</div>
+
+<!-- QUEUE PAGE -->
+<div id="page-queue" class="page">
+  <div id="wa-banner" style="display:none;background:#fef3c7;border:1px solid #fbbf24;border-radius:10px;padding:12px 16px;margin-bottom:12px;cursor:pointer" onclick="showPage('settings')">
+    <div style="display:flex;align-items:center;gap:8px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#d97706"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      <span style="font-size:13px;font-weight:600;color:#92400e">WhatsApp não conectado</span>
+    </div>
+    <p style="font-size:12px;color:#a16207;margin-top:4px">Toque aqui para conectar e enviar mensagens direto pelo app</p>
+  </div>
+  <div id="queue-list"></div>
+</div>
+
+<!-- CLIENTS PAGE -->
+<div id="page-clients" class="page">
+  <div class="search-bar">
+    <input type="text" class="form-input" id="client-search" placeholder="Buscar cliente...">
+    <button class="btn btn-primary" onclick="openClientModal()">+ Novo</button>
+  </div>
+  <div class="tab-group">
+    <button class="tab-btn active" onclick="filterClients('all', this)">Todos</button>
+    <button class="tab-btn" onclick="filterClients('active', this)">Ativos</button>
+    <button class="tab-btn" onclick="filterClients('blacklisted', this)">Bloqueados</button>
+  </div>
+  <div id="clients-list"></div>
+</div>
+
+<!-- CLIENT DETAIL PAGE -->
+<div id="page-client-detail" class="page">
+  <button class="back-btn" onclick="showPage('clients')">&#8592; Voltar</button>
+  <div id="client-detail-content"></div>
+</div>
+
+<!-- HISTORY PAGE -->
+<div id="page-history" class="page">
+  <div class="section-title">Histórico de Envios</div>
+  <div class="tab-group">
+    <button class="tab-btn active" onclick="filterHistory('sent', this)">Enviados</button>
+    <button class="tab-btn" onclick="filterHistory('accepted', this)">Aceitos</button>
+    <button class="tab-btn" onclick="filterHistory('refused', this)">Recusados</button>
+    <button class="tab-btn" onclick="filterHistory('skipped', this)">Pulados</button>
+  </div>
+  <div id="history-list"></div>
+</div>
+
+<!-- CONFIG PAGE -->
+<div id="page-settings" class="page">
+  <div class="section-title">Configurações</div>
+
+  <!-- WHATSAPP CONNECTION -->
+  <div class="card" id="wa-card">
+    <div class="card-title" style="display:flex;align-items:center;gap:8px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#25d366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Conexão WhatsApp
+    </div>
+    <div id="wa-status-area">
+      <p style="font-size:14px;color:var(--gray-500);margin-bottom:12px">Conecte o WhatsApp da empresa para enviar mensagens direto pelo app.</p>
+      <div id="wa-qr-area" style="display:none;text-align:center;margin-bottom:16px">
+        <p style="font-size:13px;color:var(--gray-700);font-weight:600;margin-bottom:12px">Escaneie o QR Code com o WhatsApp da empresa</p>
+        <img id="wa-qr-img" style="max-width:280px;border-radius:12px;border:2px solid var(--gray-200)">
+        <p style="font-size:11px;color:var(--gray-400);margin-top:8px">WhatsApp > Dispositivos conectados > Conectar dispositivo</p>
+      </div>
+      <div id="wa-connected-area" style="display:none;text-align:center;padding:20px 0">
+        <div style="width:48px;height:48px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;margin:0 auto 12px">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <p style="font-size:16px;font-weight:700;color:var(--green)">WhatsApp Conectado</p>
+        <p style="font-size:13px;color:var(--gray-500);margin-top:4px">Mensagens serão enviadas direto pelo app</p>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-success btn-block" id="wa-connect-btn" onclick="waConnect()">Conectar WhatsApp</button>
+        <button class="btn btn-danger btn-block" id="wa-disconnect-btn" onclick="waDisconnect()" style="display:none">Desconectar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Mensagem — 1º contato</div>
+    <textarea class="form-textarea" id="template-first" rows="4" style="min-height:100px">Olá {nome}! Aqui é da *{empresa}*. Passando para lembrar que já se passaram 4 meses desde a última {tipo_servico} do seu ar-condicionado. A manutenção preventiva regular garante o bom funcionamento e economia de energia. Podemos agendar uma visita para esta semana?</textarea>
+  </div>
+  <div class="card">
+    <div class="card-title">Mensagem — Follow-up</div>
+    <textarea class="form-textarea" id="template-followup" rows="4" style="min-height:100px">Olá {nome}! Entramos em contato há um mês sobre a manutenção do seu ar-condicionado. Gostaríamos de saber se agora é um bom momento para agendar. Estamos à disposição!</textarea>
+  </div>
+  <div class="card">
+    <div class="form-group">
+      <label class="form-label">Nome da empresa</label>
+      <input type="text" class="form-input" id="company-name" placeholder="Nome da sua empresa">
+    </div>
+    <button class="btn btn-primary btn-block" onclick="saveSettings()">Salvar</button>
+  </div>
+</div>
+
+<!-- SKIP MODAL -->
+<div class="modal-overlay" id="skip-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Pular este cliente</span>
+      <button class="modal-close" onclick="closeModal('skip-modal')">×</button>
+    </div>
+    <p style="font-size:14px;color:var(--gray-500);margin-bottom:16px" id="skip-client-name"></p>
+    <div class="skip-options">
+      <button class="skip-option" onclick="submitSkip('Não quero enviar agora')">Não quero enviar agora</button>
+      <button class="skip-option" onclick="submitSkip('Conversa ruim / histórico negativo')">Conversa ruim / histórico negativo</button>
+      <button class="skip-option" onclick="submitSkip('Cliente difícil')">Cliente difícil</button>
+      <button class="skip-option" onclick="submitSkip('Já falei com ele por fora')">Já falei com ele por fora</button>
+    </div>
+    <div class="form-group" style="margin-top:12px">
+      <input type="text" class="form-input" id="skip-custom-reason" placeholder="Outro motivo...">
+    </div>
+    <button class="btn btn-primary btn-block" onclick="submitSkip(document.getElementById('skip-custom-reason').value)" style="margin-top:4px">Pular com motivo</button>
+    <input type="hidden" id="skip-reminder-id">
+  </div>
+</div>
+
+<!-- BLOCK MODAL -->
+<div class="modal-overlay" id="block-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Bloquear Cliente</span>
+      <button class="modal-close" onclick="closeModal('block-modal')">×</button>
+    </div>
+    <p style="font-size:14px;color:var(--gray-500);margin-bottom:16px">Este cliente não receberá mais lembretes. Todos os pendentes serão cancelados.</p>
+    <div class="form-group">
+      <label class="form-label">Motivo do bloqueio</label>
+      <textarea class="form-textarea" id="block-reason" placeholder="Ex: Reclamações frequentes, retornos..."></textarea>
+    </div>
+    <button class="btn btn-danger btn-block" onclick="submitBlock()">Confirmar Bloqueio</button>
+    <input type="hidden" id="block-client-id">
+    <input type="hidden" id="block-reminder-id">
+  </div>
+</div>
+
+<!-- CLIENT MODAL -->
+<div class="modal-overlay" id="client-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="client-modal-title">Novo Cliente</span>
+      <button class="modal-close" onclick="closeModal('client-modal')">×</button>
+    </div>
+    <form onsubmit="saveClient(event)">
+      <input type="hidden" id="client-edit-id">
+      <div class="form-group">
+        <label class="form-label">Nome *</label>
+        <input type="text" class="form-input" id="client-name" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Telefone (com DDD) *</label>
+        <input type="tel" class="form-input" id="client-phone" placeholder="11999999999" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" id="client-email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Endereço</label>
+        <input type="text" class="form-input" id="client-address">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Observações</label>
+        <textarea class="form-textarea" id="client-notes"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Salvar</button>
+    </form>
+  </div>
+</div>
+
+<!-- SERVICE MODAL -->
+<div class="modal-overlay" id="service-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Registrar Serviço</span>
+      <button class="modal-close" onclick="closeModal('service-modal')">×</button>
+    </div>
+    <form onsubmit="saveService(event)">
+      <input type="hidden" id="service-client-id">
+      <div class="form-group">
+        <label class="form-label">Tipo *</label>
+        <select class="form-select" id="service-type" required>
+          <option value="installation">Instalação</option>
+          <option value="maintenance">Manutenção</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Data *</label>
+        <input type="date" class="form-input" id="service-date" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Descrição</label>
+        <textarea class="form-textarea" id="service-description"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Salvar</button>
+      <p style="font-size:12px;color:var(--gray-400);text-align:center;margin-top:8px">Lembrete criado automaticamente em 4 meses</p>
+    </form>
+  </div>
+</div>
+
+<!-- HOME SERVICE MODAL -->
+<div class="modal-overlay" id="home-service-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Novo Serviço</span>
+      <button class="modal-close" onclick="closeModal('home-service-modal')">×</button>
+    </div>
+    <form onsubmit="saveNewService(event)">
+      <div class="form-group">
+        <label class="form-label">Cliente *</label>
+        <select class="form-input" id="srv-client" required></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tipo *</label>
+        <select class="form-input" id="srv-type" required>
+          <option value="maintenance">Manutenção</option>
+          <option value="installation">Instalação</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Descrição</label>
+        <input type="text" class="form-input" id="srv-desc" placeholder="Ex: Limpeza + gás">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Valor (R$)</label>
+        <input type="number" class="form-input" id="srv-value" step="0.01" min="0" placeholder="0,00">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Data *</label>
+        <input type="date" class="form-input" id="srv-date" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pagamento</label>
+        <select class="form-input" id="srv-payment">
+          <option value="pending">Pendente</option>
+          <option value="paid">Pago</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Salvar Serviço</button>
+    </form>
+  </div>
+</div>
+
+<!-- LIQUID GLASS DOCK -->
+<div id="liquid-dock"></div>
+
+<script>
+const API = '';
+let currentClientFilter = 'all';
+let currentHistoryFilter = 'sent';
+
+function getSettings() {
+  try { return JSON.parse(localStorage.getItem('mp-settings') || '{}'); } catch { return {}; }
+}
+function saveSettings() {
+  const settings = {
+    companyName: document.getElementById('company-name').value,
+    templateFirst: document.getElementById('template-first').value,
+    templateFollowup: document.getElementById('template-followup').value
+  };
+  localStorage.setItem('mp-settings', JSON.stringify(settings));
+  alert('Configurações salvas!');
+}
+function loadSettings() {
+  const s = getSettings();
+  if (s.companyName) document.getElementById('company-name').value = s.companyName;
+  if (s.templateFirst) document.getElementById('template-first').value = s.templateFirst;
+  if (s.templateFollowup) document.getElementById('template-followup').value = s.templateFollowup;
+}
+
+const pageTitles = {
+  home: 'Resumo',
+  queue: 'Enviar',
+  clients: 'Clientes',
+  history: 'Histórico',
+  settings: 'Ajustes'
+};
+
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelector('.header h1').textContent = pageTitles[page] || page;
+  if (page === 'home') loadHome();
+  if (page === 'queue') loadQueue();
+  if (page === 'clients') loadClients();
+  if (page === 'history') loadHistory();
+  if (page === 'settings') loadSettings();
+}
+
+async function loadHome() {
+  const res = await fetch(API + '/api/home');
+  const data = await res.json();
+
+  document.getElementById('home-kpis').innerHTML = `
+    <div class="kpi-card">
+      <div>
+        <div class="kpi-title">Faturamento</div>
+        <div class="kpi-subtitle">Hoje</div>
+      </div>
+      <div class="kpi-value green">R$${data.todayRevenue.toLocaleString('pt-BR', {minimumFractionDigits: 0})}</div>
+    </div>
+    <div class="kpi-card">
+      <div>
+        <div class="kpi-title">Faturamento</div>
+        <div class="kpi-subtitle">Este mês</div>
+      </div>
+      <div class="kpi-value blue">R$${data.monthRevenue.toLocaleString('pt-BR', {minimumFractionDigits: 0})}</div>
+    </div>
+    <div class="kpi-card">
+      <div>
+        <div class="kpi-title">Pendentes</div>
+        <div class="kpi-subtitle">Pagamentos</div>
+      </div>
+      <div class="kpi-value orange">${data.pendingPayments}</div>
+    </div>
+    <div class="kpi-card">
+      <div>
+        <div class="kpi-title">Clientes</div>
+        <div class="kpi-subtitle">Ativos</div>
+      </div>
+      <div class="kpi-value">${data.totalClients}</div>
+    </div>
+  `;
+
+  const list = document.getElementById('home-services-list');
+  if (data.recentServices.length === 0) {
+    list.innerHTML = '<div style="text-align:center;padding:24px;color:var(--color-text-tertiary);font-size:13px">Nenhum serviço registrado ainda.<br>Adicione um serviço para começar.</div>';
+    return;
+  }
+
+  list.innerHTML = data.recentServices.map(s => {
+    const typeLabel = s.type === 'installation' ? 'Instalação' : 'Manutenção';
+    const typeClass = s.type || 'maintenance';
+    const icon = s.type === 'installation'
+      ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v8m0 4v8M4.93 4.93l5.66 5.66m2.82 2.82l5.66 5.66M2 12h8m4 0h8M4.93 19.07l5.66-5.66m2.82-2.82l5.66-5.66"/></svg>'
+      : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>';
+    const statusClass = s.paymentStatus === 'paid' ? 'paid' : (s.value ? 'pending' : '');
+    const statusLabel = s.paymentStatus === 'paid' ? 'Pago' : (s.value ? 'Pendente' : '');
+    const dateFormatted = s.date ? new Date(s.date + 'T12:00:00').toLocaleDateString('pt-BR') : '';
+    const confirmBtn = s.paymentStatus === 'pending' && s.value
+      ? `<button class="srv-confirm-btn" onclick="confirmPayment('${s.id}', event)">Confirmar</button>`
+      : '';
+
+    return `<div class="service-row">
+      <div class="srv-icon ${typeClass}">${icon}</div>
+      <div class="srv-info">
+        <div class="srv-client">${s.clientName}</div>
+        <div class="srv-desc">${s.description || typeLabel}</div>
+        <div class="srv-date">${dateFormatted}</div>
+      </div>
+      <div class="srv-right">
+        ${s.value ? `<div class="srv-value">R$ ${s.value.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</div>` : ''}
+        ${statusLabel ? `<div class="srv-status ${statusClass}">${statusLabel}</div>` : ''}
+        ${confirmBtn}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function confirmPayment(serviceId, e) {
+  if (e) e.stopPropagation();
+  await fetch(API + '/api/services/' + serviceId, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ paymentStatus: 'paid' })
+  });
+  loadHome();
+}
+
+async function showNewServiceModal() {
+  const clients = await fetch(API + '/api/clients').then(r => r.json());
+  const sel = document.getElementById('srv-client');
+  sel.innerHTML = clients.filter(c => c.status === 'active').map(c =>
+    `<option value="${c.id}">${c.name}</option>`
+  ).join('');
+  document.getElementById('srv-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('home-service-modal').classList.add('active');
+}
+
+async function saveNewService(e) {
+  e.preventDefault();
+  await fetch(API + '/api/services', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      clientId: document.getElementById('srv-client').value,
+      type: document.getElementById('srv-type').value,
+      description: document.getElementById('srv-desc').value,
+      value: parseFloat(document.getElementById('srv-value').value) || 0,
+      paymentStatus: document.getElementById('srv-payment').value,
+      date: document.getElementById('srv-date').value
+    })
+  });
+  closeModal('home-service-modal');
+  loadHome();
+}
+
+// --- QUEUE (MAIN) ---
+async function loadQueue() {
+  const [queueRes, dashRes] = await Promise.all([
+    fetch(API + '/api/queue'),
+    fetch(API + '/api/dashboard')
+  ]);
+  const queue = await queueRes.json();
+  const dash = await dashRes.json();
+
+  document.getElementById('header-stats').innerHTML = `
+    <div class="header-stat"><span class="dot dot-red"></span>${dash.overdueContacts + dash.todayContacts} pendentes</div>
+    <div class="header-stat"><span class="dot dot-blue"></span>${dash.totalClients} clientes</div>
+    <div class="header-stat"><span class="dot dot-green"></span>${dash.upcomingWeek} próx.</div>
+  `;
+
+
+  const el = document.getElementById('queue-list');
+  if (queue.length === 0) {
+    el.innerHTML = `<div class="empty-state"><span class="empty-check">&#10003;</span><p>Nenhum envio pendente.<br>Quando tiver clientes pra contatar, eles aparecem aqui.</p></div>`;
+    return;
+  }
+
+  el.innerHTML = queue.map(r => {
+    const hasWarning = r.feedbackCount > 0;
+    return `
+    <div class="queue-card ${hasWarning ? 'has-warning' : ''}">
+      <div class="queue-top">
+        <div class="queue-avatar">${r.client?.name?.charAt(0)?.toUpperCase() || '?'}</div>
+        <div class="queue-info">
+          <div class="queue-name">${r.client?.name || 'Cliente'}</div>
+          <div class="queue-meta">${r.client?.phone || ''} · Última ${r.serviceType}: ${formatDate(r.serviceDate)}</div>
+          ${r.attempt > 1 ? '<span class="queue-attempt">2ª tentativa</span>' : ''}
+          ${hasWarning ? `<div class="queue-warning">Já foi pulado ${r.feedbackCount}x — último: ${r.lastFeedback?.reason || ''}</div>` : ''}
+        </div>
+      </div>
+      <div class="queue-message">
+        <button class="queue-message-toggle" onclick="toggleMessage(this)">Ver mensagem</button>
+        <div class="queue-message-text" id="msg-${r.id}">Carregando...</div>
+      </div>
+      <div class="queue-actions">
+        <button class="queue-btn queue-btn-whatsapp" onclick="sendWhatsApp('${r.id}')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Enviar WhatsApp
+        </button>
+        <button class="queue-btn queue-btn-accept" onclick="markDone('${r.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+        </button>
+        <button class="queue-btn queue-btn-skip" onclick="openSkipModal('${r.id}', '${(r.client?.name || '').replace(/'/g, "\\'")}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+        </button>
+        <button class="queue-btn queue-btn-block" onclick="openBlockModal('${r.clientId}', '${r.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M4.93 4.93l14.14 14.14"/></svg>
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleMessage(btn) {
+  const textEl = btn.nextElementSibling;
+  if (textEl.classList.contains('show')) {
+    textEl.classList.remove('show');
+    btn.textContent = 'Ver mensagem';
+    return;
+  }
+  const id = textEl.id.replace('msg-', '');
+  fetch(API + `/api/whatsapp/${id}`).then(r => r.json()).then(data => {
+    textEl.textContent = data.message || 'Erro ao carregar';
+    textEl.classList.add('show');
+    btn.textContent = 'Ocultar mensagem';
+  });
+}
+
+async function sendWhatsApp(reminderId) {
+  const res = await fetch(API + `/api/whatsapp/${reminderId}`);
+  const data = await res.json();
+  if (!data.message) return;
+
+  const waStatus = await fetch(API + '/api/wa/status').then(r => r.json());
+
+  if (waStatus.status === 'connected') {
+    const sendRes = await fetch(API + '/api/wa/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone: data.phone, text: data.message })
+    });
+    const sendData = await sendRes.json();
+    if (sendData.sent) {
+      await fetch(API + `/api/reminders/${reminderId}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'sent' })
+      });
+      loadQueue();
+    } else {
+      alert('Erro ao enviar: ' + (sendData.error || 'tente novamente'));
+    }
+  } else if (data.url) {
+    window.open(data.url, '_blank');
+    showConfirmBar(reminderId);
+  }
+}
+
+function showConfirmBar(reminderId) {
+  const card = document.querySelector(`#msg-${reminderId}`)?.closest('.queue-card');
+  if (!card) return;
+  const actions = card.querySelector('.queue-actions');
+  actions.innerHTML = `
+    <button class="queue-btn" style="color:var(--green);flex:2;background:#f0fdf4;font-size:13px" onclick="confirmSend('${reminderId}')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:20px;height:20px"><path d="M5 13l4 4L19 7"/></svg>
+      Enviei
+    </button>
+    <button class="queue-btn" style="color:var(--gray-500);border-left:1px solid var(--gray-100);font-size:13px" onclick="cancelSend('${reminderId}')">
+      Não enviei
+    </button>
+    <button class="queue-btn queue-btn-block" onclick="openBlockModal(null, '${reminderId}')" style="border-left:1px solid var(--gray-100)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M4.93 4.93l14.14 14.14"/></svg>
+    </button>
+  `;
+}
+
+async function confirmSend(reminderId) {
+  await fetch(API + `/api/reminders/${reminderId}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: 'sent' })
+  });
+  loadQueue();
+}
+
+function cancelSend(reminderId) {
+  loadQueue();
+}
+
+async function markDone(reminderId) {
+  await fetch(API + `/api/reminders/${reminderId}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: 'accepted' })
+  });
+  loadQueue();
+}
+
+function openSkipModal(reminderId, clientName) {
+  document.getElementById('skip-reminder-id').value = reminderId;
+  document.getElementById('skip-client-name').textContent = clientName;
+  document.getElementById('skip-custom-reason').value = '';
+  document.getElementById('skip-modal').classList.add('active');
+}
+
+async function submitSkip(reason) {
+  if (!reason) return;
+  const id = document.getElementById('skip-reminder-id').value;
+  await fetch(API + `/api/reminders/${id}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: 'skipped', notes: reason })
+  });
+  closeModal('skip-modal');
+  loadQueue();
+}
+
+function openBlockModal(clientId, reminderId) {
+  document.getElementById('block-client-id').value = clientId;
+  document.getElementById('block-reminder-id').value = reminderId;
+  document.getElementById('block-reason').value = '';
+  document.getElementById('block-modal').classList.add('active');
+}
+
+async function submitBlock() {
+  const clientId = document.getElementById('block-client-id').value;
+  const reason = document.getElementById('block-reason').value;
+  await fetch(API + `/api/clients/${clientId}/blacklist`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reason })
+  });
+  closeModal('block-modal');
+  loadQueue();
+}
+
+// --- CLIENTS ---
+async function loadClients() {
+  const search = document.getElementById('client-search')?.value || '';
+  const res = await fetch(API + `/api/clients?search=${encodeURIComponent(search)}`);
+  let clients = await res.json();
+  if (currentClientFilter === 'active') clients = clients.filter(c => c.status === 'active');
+  if (currentClientFilter === 'blacklisted') clients = clients.filter(c => c.status === 'blacklisted');
+
+  const el = document.getElementById('clients-list');
+  if (clients.length === 0) { el.innerHTML = '<div class="empty-state"><p>Nenhum cliente</p></div>'; return; }
+  el.innerHTML = clients.map(c => `
+    <div class="client-item ${c.status === 'blacklisted' ? 'blacklisted' : ''}" onclick="showClientDetail('${c.id}')">
+      <div class="client-avatar ${c.status === 'blacklisted' ? 'blacklisted' : ''}">${c.name.charAt(0).toUpperCase()}</div>
+      <div class="client-info">
+        <div class="client-name">${c.name}</div>
+        <div class="client-phone">${c.phone}</div>
+      </div>
+      <span class="client-badge ${c.status === 'blacklisted' ? 'badge-blacklisted' : 'badge-active'}">${c.status === 'blacklisted' ? 'Bloqueado' : 'Ativo'}</span>
+    </div>
+  `).join('');
+}
+
+function filterClients(filter, btn) {
+  currentClientFilter = filter;
+  document.querySelectorAll('#page-clients .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  loadClients();
+}
+
+document.getElementById('client-search')?.addEventListener('input', debounce(loadClients, 300));
+
+function openClientModal(client = null) {
+  document.getElementById('client-modal-title').textContent = client ? 'Editar Cliente' : 'Novo Cliente';
+  document.getElementById('client-edit-id').value = client?.id || '';
+  document.getElementById('client-name').value = client?.name || '';
+  document.getElementById('client-phone').value = client?.phone || '';
+  document.getElementById('client-email').value = client?.email || '';
+  document.getElementById('client-address').value = client?.address || '';
+  document.getElementById('client-notes').value = client?.notes || '';
+  document.getElementById('client-modal').classList.add('active');
+}
+
+async function saveClient(e) {
+  e.preventDefault();
+  const id = document.getElementById('client-edit-id').value;
+  const data = {
+    name: document.getElementById('client-name').value,
+    phone: document.getElementById('client-phone').value,
+    email: document.getElementById('client-email').value,
+    address: document.getElementById('client-address').value,
+    notes: document.getElementById('client-notes').value
+  };
+  if (id) {
+    await fetch(API + `/api/clients/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+  } else {
+    await fetch(API + '/api/clients', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+  }
+  closeModal('client-modal');
+  loadClients();
+}
+
+// --- CLIENT DETAIL ---
+async function showClientDetail(id) {
+  showPage('client-detail');
+  const [clientRes, servicesRes, remindersRes, feedbackRes] = await Promise.all([
+    fetch(API + `/api/clients/${id}`),
+    fetch(API + `/api/clients/${id}/services`),
+    fetch(API + `/api/reminders?clientId=${id}`),
+    fetch(API + `/api/feedback/${id}`)
+  ]);
+  const client = await clientRes.json();
+  const services = await servicesRes.json();
+  const reminders = await remindersRes.json();
+  const feedback = await feedbackRes.json();
+
+  document.getElementById('client-detail-content').innerHTML = `
+    <div class="detail-header">
+      <div class="detail-avatar ${client.status === 'blacklisted' ? 'blacklisted' : ''}">${client.name.charAt(0).toUpperCase()}</div>
+      <div class="detail-name">${client.name}</div>
+      <div class="detail-phone">${client.phone}</div>
+      ${client.email ? `<div class="detail-phone">${client.email}</div>` : ''}
+      ${client.address ? `<div class="detail-phone">${client.address}</div>` : ''}
+      ${client.status === 'blacklisted' ? `<div style="margin-top:8px"><span class="client-badge badge-blacklisted">Bloqueado: ${client.blacklistReason}</span></div>` : ''}
+      <div class="detail-actions">
+        <button class="btn btn-outline btn-sm" onclick='openClientModal(${JSON.stringify(client)})'>Editar</button>
+        ${client.status === 'active'
+          ? `<button class="btn btn-danger btn-sm" onclick="openBlockModalDirect('${client.id}')">Bloquear</button>`
+          : `<button class="btn btn-success btn-sm" onclick="unblockClient('${client.id}')">Desbloquear</button>`}
+        <button class="btn btn-outline btn-sm" onclick="openServiceModal('${client.id}')">+ Serviço</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Serviços (${services.length})</div>
+      ${services.length === 0 ? '<p style="color:var(--gray-400);font-size:13px">Nenhum serviço</p>' :
+        services.map(s => `<div class="service-item"><div><div class="service-type">${s.type === 'installation' ? 'Instalação' : 'Manutenção'}</div><div class="service-date">${formatDate(s.date)}${s.description ? ' — ' + s.description : ''}</div></div><span class="service-badge ${s.type === 'installation' ? 'badge-installation' : 'badge-maintenance'}">${s.type === 'installation' ? 'Inst.' : 'Man.'}</span></div>`).join('')}
+    </div>
+    ${feedback.length > 0 ? `<div class="card"><div class="card-title">Histórico de feedback (${feedback.length})</div>${feedback.map(f => `<div class="service-item"><div><div class="service-type" style="color:var(--orange)">${f.action === 'skipped' ? 'Pulado' : 'Bloqueado'}</div><div class="service-date">${formatDate(f.date)} — ${f.reason}</div></div></div>`).join('')}</div>` : ''}
+    <div style="margin-top:20px"><button class="btn btn-block" style="background:var(--gray-200);color:var(--gray-600)" onclick="deleteClientConfirm('${client.id}')">Excluir cliente</button></div>
+  `;
+}
+
+function openBlockModalDirect(clientId) {
+  document.getElementById('block-client-id').value = clientId;
+  document.getElementById('block-reminder-id').value = '';
+  document.getElementById('block-reason').value = '';
+  document.getElementById('block-modal').classList.add('active');
+}
+
+async function unblockClient(id) {
+  await fetch(API + `/api/clients/${id}/blacklist`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+  showClientDetail(id);
+}
+
+async function deleteClientConfirm(id) {
+  await fetch(API + `/api/clients/${id}`, { method: 'DELETE' });
+  showPage('clients');
+}
+
+function openServiceModal(clientId) {
+  document.getElementById('service-client-id').value = clientId;
+  document.getElementById('service-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('service-type').value = 'maintenance';
+  document.getElementById('service-description').value = '';
+  document.getElementById('service-modal').classList.add('active');
+}
+
+async function saveService(e) {
+  e.preventDefault();
+  const data = {
+    clientId: document.getElementById('service-client-id').value,
+    type: document.getElementById('service-type').value,
+    date: document.getElementById('service-date').value,
+    description: document.getElementById('service-description').value
+  };
+  await fetch(API + '/api/services', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+  closeModal('service-modal');
+  showClientDetail(data.clientId);
+}
+
+// --- HISTORY ---
+async function loadHistory() {
+  const res = await fetch(API + `/api/reminders?status=${currentHistoryFilter}`);
+  const reminders = await res.json();
+  const el = document.getElementById('history-list');
+  if (reminders.length === 0) { el.innerHTML = '<div class="empty-state"><p>Nenhum registro</p></div>'; return; }
+  el.innerHTML = reminders.map(r => `
+    <div class="client-item" onclick="showClientDetail('${r.clientId}')">
+      <div class="client-avatar">${r.client?.name?.charAt(0)?.toUpperCase() || '?'}</div>
+      <div class="client-info">
+        <div class="client-name">${r.client?.name || 'Cliente'}</div>
+        <div class="client-phone">${formatDate(r.scheduledDate)} · Tentativa ${r.attempt}${r.notes ? ' — ' + r.notes : ''}</div>
+      </div>
+      <span class="client-badge" style="background:${statusColor(r.status)};color:white">${statusLabel(r.status)}</span>
+    </div>
+  `).join('');
+}
+
+function filterHistory(filter, btn) {
+  currentHistoryFilter = filter;
+  document.querySelectorAll('#page-history .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  loadHistory();
+}
+
+// --- UTILS ---
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+function formatDate(d) { if (!d) return ''; const [y,m,dd] = d.split('-'); return `${dd}/${m}/${y}`; }
+function statusLabel(s) { return {pending:'Pendente',sent:'Enviado',refused:'Recusado',accepted:'Aceito',cancelled:'Cancelado',skipped:'Pulado'}[s]||s; }
+function statusColor(s) { return {sent:'#3b82f6',refused:'#dc2626',accepted:'#16a34a',skipped:'#ea580c',cancelled:'#9ca3af',pending:'#6b7280'}[s]||'#6b7280'; }
+function debounce(fn,ms) { let t; return function(...a){ clearTimeout(t); t=setTimeout(()=>fn.apply(this,a),ms); }; }
+
+// --- WHATSAPP CONNECTION ---
+let waPolling = null;
+
+async function waCheckStatus() {
+  try {
+    const res = await fetch(API + '/api/wa/status');
+    const data = await res.json();
+    updateWaUI(data);
+    return data;
+  } catch { return { status: 'disconnected' }; }
+}
+
+function updateWaUI(data) {
+  const banner = document.getElementById('wa-banner');
+  const qrArea = document.getElementById('wa-qr-area');
+  const connArea = document.getElementById('wa-connected-area');
+  const connectBtn = document.getElementById('wa-connect-btn');
+  const disconnectBtn = document.getElementById('wa-disconnect-btn');
+
+  if (data.status === 'connected') {
+    banner.style.display = 'none';
+    qrArea.style.display = 'none';
+    connArea.style.display = 'block';
+    connectBtn.style.display = 'none';
+    disconnectBtn.style.display = 'block';
+    stopWaPolling();
+  } else if (data.status === 'qr' && data.qr) {
+    banner.style.display = 'block';
+    qrArea.style.display = 'block';
+    connArea.style.display = 'none';
+    connectBtn.style.display = 'none';
+    disconnectBtn.style.display = 'none';
+    document.getElementById('wa-qr-img').src = data.qr;
+  } else {
+    banner.style.display = 'block';
+    qrArea.style.display = 'none';
+    connArea.style.display = 'none';
+    connectBtn.style.display = 'block';
+    disconnectBtn.style.display = 'none';
+  }
+}
+
+async function waConnect() {
+  const btn = document.getElementById('wa-connect-btn');
+  btn.textContent = 'Conectando...';
+  btn.disabled = true;
+  try {
+    await fetch(API + '/api/wa/connect', { method: 'POST' });
+    startWaPolling();
+  } catch (e) {
+    btn.textContent = 'Conectar WhatsApp';
+    btn.disabled = false;
+  }
+}
+
+async function waDisconnect() {
+  await fetch(API + '/api/wa/disconnect', { method: 'POST' });
+  updateWaUI({ status: 'disconnected' });
+}
+
+function startWaPolling() {
+  stopWaPolling();
+  waPolling = setInterval(waCheckStatus, 2000);
+}
+
+function stopWaPolling() {
+  if (waPolling) { clearInterval(waPolling); waPolling = null; }
+}
+
+waCheckStatus();
+loadHome();
+
+
+</script>
+<script src="/dock-bundle.js"></script>
+<script>
+(function() {
+  var tabIds = ['home','queue','clients','history','settings'];
+  var hash = window.location.hash.replace('#', '');
+  var idx = tabIds.indexOf(hash);
+  if (idx === -1) idx = 0;
+  if (hash && idx >= 0) {
+    showPage(hash);
+  }
+  window.__mountLiquidDock('liquid-dock', {
+    tabs: [
+      { id: 'home', label: 'Home' },
+      { id: 'queue', label: 'Enviar' },
+      { id: 'clients', label: 'Clientes' },
+      { id: 'history', label: 'Histórico' },
+      { id: 'settings', label: 'Config' }
+    ],
+    activeTab: idx,
+    urls: {},
+    onTabChange: function(id) { showPage(id); }
+  });
+})();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+</script>
+</body>
+</html>

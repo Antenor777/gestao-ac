@@ -1,0 +1,44 @@
+[
+  {
+    "id": "69fded9c-8ebd-4fa7-a90c-5982cbec2d88",
+    "clientId": "e578f337-02f5-406c-9074-6fd0be184a6b",
+    "type": "installation",
+    "description": "Instalação split 12000 BTU",
+    "date": "2026-08-20",
+    "createdAt": "2026-12-29"
+  },
+  {
+    "id": "0d43fbd2-7edd-4f47-9ff8-8a136b0a0639",
+    "clientId": "c332154a-ead4-4bd8-8319-3c3d39d5e57b",
+    "type": "installation",
+    "description": "Split 9000 BTU quarto",
+    "date": "2026-08-25",
+    "createdAt": "2026-12-29"
+  },
+  {
+    "id": "42d52280-b7e8-4545-8d6f-d897a5015d15",
+    "clientId": "d8c16e15-91cd-42fc-99a2-ef6387dbfa1c",
+    "type": "maintenance",
+    "description": "Limpeza + gás",
+    "date": "2026-08-20",
+    "createdAt": "2026-12-29"
+  },
+  {
+    "id": "1af6e15d-8f85-42ea-94a8-d658b4b7a066",
+    "clientId": "ad275f1f-6cc7-47fc-b2af-9f404674f136",
+    "type": "installation",
+    "description": "Split 18000 BTU sala",
+    "date": "2026-08-15",
+    "createdAt": "2026-12-29"
+  },
+  {
+    "id": "9999cf4f-60ca-4811-a676-d03b5f5cce4d",
+    "clientId": "ad275f1f-6cc7-47fc-b2af-9f404674f136",
+    "type": "maintenance",
+    "description": "Infra",
+    "value": 6000,
+    "paymentStatus": "paid",
+    "date": "2026-12-29",
+    "createdAt": "2026-12-29"
+  }
+]

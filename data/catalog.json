@@ -1,0 +1,82 @@
+[
+  {
+    "id": "d9b2c070-6892-4ff6-9a53-aba4020db1ef",
+    "name": "Kit de Instalação Completo",
+    "category": "material",
+    "price": 180,
+    "unit": "un",
+    "photo": "",
+    "description": "Tubulação, suporte, dreno, fita, cabo PP",
+    "createdAt": "2026-12-29"
+  },
+  {
+    "id": "765c6bb3-2c9f-4486-aa98-bc707114d0e9",
+    "name": "Split 9000 BTU Inverter",
+    "category": "equipamento",
+    "price": 1890,
+    "unit": "un",
+    "photo": "",
+    "description": "Ar-condicionado split hi-wall inverter",
+    "createdAt": "2026-12-29"
+  },
+  {
+    "id": "f614b688-36e3-4c53-b8bb-7a7f1920d2b8",
+    "name": "Split 12000 BTU Inverter",
+    "category": "equipamento",
+    "price": 2290,
+    "unit": "un",
+    "photo": "",
+    "description": "Ar-condicionado split hi-wall inverter",
+    "createdAt": "2026-12-29"
+  },
+  {
+    "id": "485ec1f0-0f85-4a24-b066-83519a508d03",
+    "name": "Split 18000 BTU",
+    "category": "equipamento",
+    "price": 2890,
+    "unit": "un",
+    "photo": "",
+    "description": "Ar-condicionado split hi-wall convencional",
+    "createdAt": "2026-12-29"
+  },
+  {
+    "id": "22de13f5-57c3-4b11-88fa-329878298735",
+    "name": "Mão de obra — Instalação",
+    "category": "servico",
+    "price": 350,
+    "unit": "un",
+    "photo": "",
+    "description": "Instalação padrão até 3m de tubulação",
+    "createdAt": "2026-12-29"
+  },
+  {
+    "id": "667e8751-1009-4da3-a46d-c00b73764850",
+    "name": "Metro adicional de tubulação",
+    "category": "material",
+    "price": 80,
+    "unit": "m",
+    "photo": "",
+    "description": "Cobre + isolamento + dreno por metro",
+    "createdAt": "2026-12-29"
+  },
+  {
+    "id": "80ac892b-04d6-4505-ba9c-eef2a894a968",
+    "name": "Limpeza + Higienização",
+    "category": "servico",
+    "price": 200,
+    "unit": "un",
+    "photo": "",
+    "description": "Limpeza completa evaporador + condensador",
+    "createdAt": "2026-12-29"
+  },
+  {
+    "id": "cf1a4bbb-78f0-4c96-983d-e08cb4d2729c",
+    "name": "Carga de gás R410A",
+    "category": "servico",
+    "price": 250,
+    "unit": "un",
+    "photo": "",
+    "description": "Recarga completa de gás refrigerante",
+    "createdAt": "2026-12-29"
+  }
+]

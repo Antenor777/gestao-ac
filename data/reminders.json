@@ -1,0 +1,110 @@
+[
+  {
+    "id": "aa11bb22-1111-4aaa-aaaa-111111111111",
+    "clientId": "e578f337-02f5-406c-9074-6fd0be184a6b",
+    "serviceId": "69fded9c-8ebd-4fa7-a90c-5982cbec2d88",
+    "scheduledDate": "2026-12-29",
+    "status": "sent",
+    "attempt": 1,
+    "sentAt": "2026-12-29",
+    "responseAt": null,
+    "notes": "",
+    "createdAt": "2026-12-29"
+  },
+  {
+    "id": "bb22cc33-2222-4bbb-bbbb-222222222222",
+    "clientId": "c332154a-ead4-4bd8-8319-3c3d39d5e57b",
+    "serviceId": "0d43fbd2-7edd-4f47-9ff8-8a136b0a0639",
+    "scheduledDate": "2026-12-29",
+    "status": "sent",
+    "attempt": 1,
+    "sentAt": "2026-12-29",
+    "responseAt": null,
+    "notes": "",
+    "createdAt": "2026-12-29"
+  },
+  {
+    "id": "cc33dd44-3333-4ccc-cccc-333333333333",
+    "clientId": "d8c16e15-91cd-42fc-99a2-ef6387dbfa1c",
+    "serviceId": "42d52280-b7e8-4545-8d6f-d897a5015d15",
+    "scheduledDate": "2026-12-29",
+    "status": "pending",
+    "attempt": 1,
+    "sentAt": null,
+    "responseAt": null,
+    "notes": "",
+    "createdAt": "2026-12-29"
+  },
+  {
+    "id": "8c7ceb48-317b-47bf-82a1-d2ec82000fb3",
+    "clientId": "e578f337-02f5-406c-9074-6fd0be184a6b",
+    "serviceId": "69fded9c-8ebd-4fa7-a90c-5982cbec2d88",
+    "scheduledDate": "2026-12-20",
+    "status": "refused",
+    "attempt": 1,
+    "sentAt": null,
+    "responseAt": "2026-12-29",
+    "notes": "",
+    "createdAt": "2026-12-29"
+  },
+  {
+    "id": "9293c1b2-c2d9-47b7-9147-b1313c94e62d",
+    "clientId": "e578f337-02f5-406c-9074-6fd0be184a6b",
+    "serviceId": "69fded9c-8ebd-4fa7-a90c-5982cbec2d88",
+    "scheduledDate": "2027-01-29",
+    "status": "cancelled",
+    "attempt": 2,
+    "sentAt": null,
+    "responseAt": null,
+    "notes": "",
+    "createdAt": "2026-12-29"
+  },
+  {
+    "id": "84b4cd88-f75d-4f2a-9c54-716fce87e076",
+    "clientId": "c332154a-ead4-4bd8-8319-3c3d39d5e57b",
+    "serviceId": "0d43fbd2-7edd-4f47-9ff8-8a136b0a0639",
+    "scheduledDate": "2026-12-25",
+    "status": "sent",
+    "attempt": 1,
+    "sentAt": "2026-12-29",
+    "responseAt": null,
+    "notes": "",
+    "createdAt": "2026-12-29"
+  },
+  {
+    "id": "f69e5dc2-d28e-48a8-b2e5-a249049a25d0",
+    "clientId": "d8c16e15-91cd-42fc-99a2-ef6387dbfa1c",
+    "serviceId": "42d52280-b7e8-4545-8d6f-d897a5015d15",
+    "scheduledDate": "2026-12-20",
+    "status": "sent",
+    "attempt": 1,
+    "sentAt": "2026-12-29",
+    "responseAt": null,
+    "notes": "",
+    "createdAt": "2026-12-29"
+  },
+  {
+    "id": "cbb338c7-daf1-4d5f-835d-66c0c12d6983",
+    "clientId": "ad275f1f-6cc7-47fc-b2af-9f404674f136",
+    "serviceId": "1af6e15d-8f85-42ea-94a8-d658b4b7a066",
+    "scheduledDate": "2026-12-15",
+    "status": "skipped",
+    "attempt": 1,
+    "sentAt": null,
+    "responseAt": "2026-12-29",
+    "notes": "Conversa ruim / histórico negativo",
+    "createdAt": "2026-12-29"
+  },
+  {
+    "id": "df610858-7a8d-4bcb-b9a2-620bd3474498",
+    "clientId": "ad275f1f-6cc7-47fc-b2af-9f404674f136",
+    "serviceId": "9999cf4f-60ca-4811-a676-d03b5f5cce4d",
+    "scheduledDate": "2027-04-29",
+    "status": "pending",
+    "attempt": 1,
+    "sentAt": null,
+    "responseAt": null,
+    "notes": "",
+    "createdAt": "2026-12-29"
+  }
+]

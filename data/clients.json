@@ -1,0 +1,50 @@
+[
+  {
+    "id": "e578f337-02f5-406c-9074-6fd0be184a6b",
+    "name": "João Silva",
+    "phone": "11999887766",
+    "email": "",
+    "address": "Rua das Flores 123, Centro",
+    "notes": "",
+    "status": "active",
+    "blacklistReason": "",
+    "createdAt": "2026-12-29",
+    "updatedAt": "2026-12-29"
+  },
+  {
+    "id": "c332154a-ead4-4bd8-8319-3c3d39d5e57b",
+    "name": "Maria Oliveira",
+    "phone": "11988776655",
+    "email": "",
+    "address": "Av. Brasil 456",
+    "notes": "",
+    "status": "active",
+    "blacklistReason": "",
+    "createdAt": "2026-12-29",
+    "updatedAt": "2026-12-29"
+  },
+  {
+    "id": "d8c16e15-91cd-42fc-99a2-ef6387dbfa1c",
+    "name": "Carlos Santos",
+    "phone": "11977665544",
+    "email": "",
+    "address": "Rua Palmeiras 789",
+    "notes": "",
+    "status": "active",
+    "blacklistReason": "",
+    "createdAt": "2026-12-29",
+    "updatedAt": "2026-12-29"
+  },
+  {
+    "id": "ad275f1f-6cc7-47fc-b2af-9f404674f136",
+    "name": "Ana Costa",
+    "phone": "11966554433",
+    "email": "",
+    "address": "Rua das Acácias 321",
+    "notes": "",
+    "status": "active",
+    "blacklistReason": "",
+    "createdAt": "2026-12-29",
+    "updatedAt": "2026-12-29"
+  }
+]

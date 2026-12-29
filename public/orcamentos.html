@@ -800,9 +800,26 @@ async function generateQuoteImage(scale) {
   return { quote, fileName, imgUrl: '/uploads/' + fileName };
 }
 
-function printQuote() {
+async function printQuote() {
   const el = document.getElementById('printable-quote');
   if (!el) return;
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  if (isIOS && navigator.share) {
+    const btn = document.querySelector('[onclick="printQuote()"]');
+    if (btn) { btn.disabled = true; btn.textContent = 'Gerando...'; }
+    try {
+      const canvas = await html2canvas(el, { backgroundColor: '#0a1628', scale: 2, useCORS: true, logging: false, allowTaint: true });
+      const quote = await fetch(API + `/api/quotes/${currentQuoteId}`).then(r => r.json());
+      const fileName = `orcamento_${String(quote.number).padStart(4,'0')}.png`;
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      const file = new File([blob], fileName, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: `Orçamento #${String(quote.number).padStart(3,'0')}` });
+      }
+    } catch(err) { if (err.name !== 'AbortError') console.error(err); }
+    finally { if (btn) { btn.disabled = false; btn.textContent = 'Imprimir / PDF'; } }
+    return;
+  }
   const style = document.createElement('style');
   style.id = 'print-css';
   style.textContent = `@media print {
@@ -838,44 +855,34 @@ function printQuote() {
   setTimeout(() => style.remove(), 1000);
 }
 
-function shareQuoteWhatsApp() {
+async function shareQuoteWhatsApp() {
   const el = document.getElementById('printable-quote');
   if (!el) return alert('Visualize o orçamento primeiro.');
-  const win = window.open('', '_blank');
-  if (!win) return alert('Permita popups para compartilhar.');
-  win.document.write('<html><head><title>Gerando...</title><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="background:#000;color:#fff;font-family:sans-serif;display:flex;justify-content:center;align-items:center;height:100vh"><p>Gerando imagem...</p></body></html>');
-  win.document.close();
   const btn = document.querySelector('[onclick="shareQuoteWhatsApp()"]');
   if (btn) { btn.disabled = true; btn.textContent = 'Gerando...'; }
-  generateQuoteImage(2).then(({ quote, fileName, imgUrl }) => {
-    const fullUrl = window.location.origin + imgUrl;
-    let phone = (quote.clientPhone || '').replace(/\D/g, '');
-    if (phone && !phone.startsWith('55')) phone = '55' + phone;
-    win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Enviar Orçamento</title><style>
-      *{margin:0;padding:0;box-sizing:border-box}
-      body{background:#000;min-height:100vh;display:flex;flex-direction:column;align-items:center;font-family:-apple-system,sans-serif}
-      img{width:100%;max-width:600px;display:block}
-      .tip{color:#8e8e93;font-size:13px;text-align:center;padding:12px 16px}
-      .bar{position:sticky;bottom:0;width:100%;padding:12px 16px;background:rgba(0,0,0,.9);backdrop-filter:blur(10px);display:flex;gap:10px;justify-content:center}
-      .bar a{flex:1;max-width:280px;padding:14px;border-radius:14px;text-align:center;font-size:15px;font-weight:700;text-decoration:none;display:block}
-      .btn-wa{background:#25d366;color:#fff}
-      .btn-save{background:rgba(255,255,255,.12);color:#fff}
-    </style></head><body>
-      <img src="${fullUrl}" alt="Orçamento">
-      <p class="tip">Segure a imagem para salvar nas Fotos<br>Use o botão <b>⬆ compartilhar</b> do Safari para enviar direto</p>
-      <div class="bar">
-        <a href="${fullUrl}" download="${fileName}" class="btn-save">Salvar</a>
-        <a href="https://wa.me/${phone}" class="btn-wa">WhatsApp</a>
-      </div>
-    </body></html>`);
-    win.document.close();
-    fetch(API + `/api/quotes/${currentQuoteId}/status`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'sent' }) });
-  }).catch(err => {
-    console.error('Erro ao compartilhar:', err);
-    win.document.body.innerHTML = '<p style="color:#ff453a;text-align:center;padding:40px">Erro ao gerar. Feche e tente novamente.</p>';
-  }).finally(() => {
+  try {
+    const canvas = await html2canvas(el, { backgroundColor: '#0a1628', scale: 2, useCORS: true, logging: false, allowTaint: true });
+    const quote = await fetch(API + `/api/quotes/${currentQuoteId}`).then(r => r.json());
+    const fileName = `orcamento_${String(quote.number).padStart(4,'0')}.png`;
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    const file = new File([blob], fileName, { type: 'image/png' });
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: `Orçamento #${String(quote.number).padStart(3,'0')}` });
+      fetch(API + `/api/quotes/${currentQuoteId}/status`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'sent' }) });
+    } else {
+      let phone = (quote.clientPhone || '').replace(/\D/g, '');
+      if (phone && !phone.startsWith('55')) phone = '55' + phone;
+      const link = document.createElement('a');
+      link.href = canvas.toDataURL('image/png');
+      link.download = fileName;
+      link.click();
+      setTimeout(() => window.open(`https://wa.me/${phone}`, '_blank'), 500);
+    }
+  } catch(err) {
+    if (err.name !== 'AbortError') { console.error('Erro ao compartilhar:', err); alert('Erro ao gerar imagem. Tente novamente.'); }
+  } finally {
     if (btn) { btn.disabled = false; btn.textContent = 'Enviar WhatsApp'; }
-  });
+  }
 }
 
 // --- CATALOG ---

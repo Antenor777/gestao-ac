@@ -9,18 +9,28 @@ workflows:
       cocoapods: default
     scripts:
       - name: Install dependencies
-        script: npm ci
-      - name: Add iOS platform and sync
         script: |
-          npx cap add ios
-          npx cap sync ios
+          npm ci
+          node --version
+          npx cap --version
+      - name: Add iOS platform
+        script: |
+          npx cap add ios 2>&1 || true
+          ls -la ios/App/ || echo "ERROR: ios/App not created"
+      - name: Sync web to iOS
+        script: |
+          npx cap sync ios 2>&1
+          echo "=== Podfile ==="
+          cat ios/App/Podfile || echo "ERROR: No Podfile after sync"
+          echo "=== ios/App contents ==="
+          ls -la ios/App/
       - name: Install pods
         script: |
-          cd $CM_BUILD_DIR/ios/App
+          cd ios/App
           pod install
       - name: Build unsigned IPA
         script: |
-          cd $CM_BUILD_DIR/ios/App
+          cd ios/App
           xcodebuild -workspace App.xcworkspace \
             -scheme App \
             -configuration Release \

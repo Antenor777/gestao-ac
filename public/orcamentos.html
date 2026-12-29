@@ -866,25 +866,42 @@ async function shareQuoteWhatsApp() {
     const fileName = `orcamento_${String(quote.number).padStart(4,'0')}.png`;
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
     const file = new File([blob], fileName, { type: 'image/png' });
-    if (navigator.share) {
+    let phone = (quote.clientPhone || '').replace(/\D/g, '');
+    if (phone && !phone.startsWith('55')) phone = '55' + phone;
+    if (window.isSecureContext && navigator.share) {
       try {
         await navigator.share({ files: [file], title: `Orçamento #${String(quote.number).padStart(3,'0')}` });
         fetch(API + `/api/quotes/${currentQuoteId}/status`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'sent' }) });
         return;
       } catch(shareErr) { if (shareErr.name === 'AbortError') return; }
     }
-    let phone = (quote.clientPhone || '').replace(/\D/g, '');
-    if (phone && !phone.startsWith('55')) phone = '55' + phone;
-    const link = document.createElement('a');
-    link.href = canvas.toDataURL('image/png');
-    link.download = fileName;
-    link.click();
-    setTimeout(() => window.open(`https://wa.me/${phone}`, '_blank'), 500);
+    showWhatsAppOverlay(canvas.toDataURL('image/png'), phone, fileName);
   } catch(err) {
-    if (err.name !== 'AbortError') { console.error('Erro ao compartilhar:', err); alert('Erro ao gerar imagem. Tente novamente.'); }
+    console.error('Erro ao compartilhar:', err);
+    alert('Erro ao gerar imagem. Tente novamente.');
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = 'Enviar WhatsApp'; }
   }
+}
+
+function showWhatsAppOverlay(dataUrl, phone, fileName) {
+  let ov = document.getElementById('wa-share-overlay');
+  if (ov) ov.remove();
+  ov = document.createElement('div');
+  ov.id = 'wa-share-overlay';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.95);display:flex;flex-direction:column;align-items:center;overflow-y:auto;-webkit-overflow-scrolling:touch';
+  ov.innerHTML = `
+    <div style="width:100%;max-width:500px;padding:16px;display:flex;flex-direction:column;gap:12px;align-items:center">
+      <div style="display:flex;justify-content:space-between;width:100%;align-items:center">
+        <span style="color:#fff;font-size:17px;font-weight:600">Enviar orçamento</span>
+        <button onclick="document.getElementById('wa-share-overlay').remove()" style="background:rgba(255,255,255,.15);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer">&times;</button>
+      </div>
+      <img src="${dataUrl}" style="width:100%;border-radius:12px" alt="Orçamento">
+      <p style="color:#8e8e93;font-size:13px;text-align:center;margin:0">Segure a imagem acima para <b>Salvar nas Fotos</b>,<br>depois toque no botão abaixo</p>
+      <a href="https://wa.me/${phone}" target="_blank" rel="noopener" style="display:block;width:100%;padding:16px;background:#25d366;color:#fff;text-align:center;border-radius:14px;font-size:16px;font-weight:700;text-decoration:none" onclick="fetch(API+'/api/quotes/${currentQuoteId}/status',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'sent'})})">Abrir WhatsApp</a>
+    </div>
+  `;
+  document.body.appendChild(ov);
 }
 
 // --- CATALOG ---

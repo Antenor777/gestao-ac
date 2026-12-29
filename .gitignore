@@ -6,3 +6,5 @@ android/
 .claude/
 *.log
 CLAUDE.MD
+gh.exe
+gh-login.ps1

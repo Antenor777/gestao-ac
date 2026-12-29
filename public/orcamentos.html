@@ -866,18 +866,20 @@ async function shareQuoteWhatsApp() {
     const fileName = `orcamento_${String(quote.number).padStart(4,'0')}.png`;
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
     const file = new File([blob], fileName, { type: 'image/png' });
-    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: `Orçamento #${String(quote.number).padStart(3,'0')}` });
-      fetch(API + `/api/quotes/${currentQuoteId}/status`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'sent' }) });
-    } else {
-      let phone = (quote.clientPhone || '').replace(/\D/g, '');
-      if (phone && !phone.startsWith('55')) phone = '55' + phone;
-      const link = document.createElement('a');
-      link.href = canvas.toDataURL('image/png');
-      link.download = fileName;
-      link.click();
-      setTimeout(() => window.open(`https://wa.me/${phone}`, '_blank'), 500);
+    if (navigator.share) {
+      try {
+        await navigator.share({ files: [file], title: `Orçamento #${String(quote.number).padStart(3,'0')}` });
+        fetch(API + `/api/quotes/${currentQuoteId}/status`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'sent' }) });
+        return;
+      } catch(shareErr) { if (shareErr.name === 'AbortError') return; }
     }
+    let phone = (quote.clientPhone || '').replace(/\D/g, '');
+    if (phone && !phone.startsWith('55')) phone = '55' + phone;
+    const link = document.createElement('a');
+    link.href = canvas.toDataURL('image/png');
+    link.download = fileName;
+    link.click();
+    setTimeout(() => window.open(`https://wa.me/${phone}`, '_blank'), 500);
   } catch(err) {
     if (err.name !== 'AbortError') { console.error('Erro ao compartilhar:', err); alert('Erro ao gerar imagem. Tente novamente.'); }
   } finally {
